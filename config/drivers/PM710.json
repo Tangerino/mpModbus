@@ -1,0 +1,139 @@
+{
+  "name": "PM710",
+  "offset": 1,
+  "frames": [
+    {
+      "name": "Scales",
+      "function": 3,
+      "offset": 0,
+      "start_register": 4105,
+      "register_count": 4,
+      "maps": [
+        {
+          "register": 4108,
+          "format": "int16",
+          "name": "energy_scale",
+          "unit_symbol": "",
+          "persist": "never"
+        }
+      ]
+    },
+    {
+      "name": "Energias",
+      "function": 3,
+      "start_register": 4000,
+      "register_count": 6,
+      "maps": [
+        {
+          "register": 4000,
+          "format": "uint32",
+          "name": "active_energy",
+          "unit_symbol": "Wh",
+          "persist": "never"
+        },
+        {
+          "register": 4002,
+          "format": "uint32",
+          "name": "pm_vah",
+          "unit_symbol": "VAh",
+          "persist": "never"
+        },
+        {
+          "register": 4004,
+          "format": "uint32",
+          "name": "reactive_energy",
+          "unit_symbol": "VArh",
+          "persist": "never"
+        },
+        {
+          "register": 4004,
+          "format": "uint32",
+          "name": "reactive_energy",
+          "unit_symbol": "VArh",
+          "persist": "never"
+        },
+        {
+          "register": "active_energy/(10**@energy_scale)",
+          "format": "virtual",
+          "name": "Active Energy",
+          "unit_symbol": "kWh",
+          "persist": "15m"
+        },
+        {
+          "register": "reactive_energy/(10**@energy_scale)",
+          "format": "virtual",
+          "name": "Reactive Energy",
+          "unit_symbol": "kVArh",
+          "persist": "15m"
+        }
+      ]
+    },
+    {
+      "name": "General readings",
+      "function": 3,
+      "start_register": 1000,
+      "register_count": 84,
+      "maps": [
+        {
+          "register": 1006,
+          "format": "float32",
+          "name": "pm_w",
+          "unit_symbol": "W",
+          "scale": 0.001,
+          "persist": "never"
+        },
+        {
+          "register": 1008,
+          "format": "float32",
+          "name": "pm_va",
+          "unit_symbol": "VA",
+          "scale": 0.001,
+          "persist": "never"
+        },
+        {
+          "register": 1010,
+          "format": "float32",
+          "name": "pm_var",
+          "unit_symbol": "VAr",
+          "scale": 0.001,
+          "persist": "never"
+        },
+        {
+          "register": 1012,
+          "format": "float32",
+          "name": "pm_pf",
+          "unit_symbol": "",
+          "persist": "never"
+        },
+        {
+          "register": 1014,
+          "format": "float32",
+          "name": "pm_v_ll",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "register": 1016,
+          "format": "float32",
+          "name": "pm_v_ln",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "register": 1018,
+          "format": "float32",
+          "name": "pm_i",
+          "unit_symbol": "A",
+          "persist": "never"
+        },
+        {
+          "register": 1020,
+          "format": "float32",
+          "name": "pm_hz",
+          "unit_symbol": "Hz",
+          "persist": "never"
+        }
+      ]
+    }
+  ]
+}

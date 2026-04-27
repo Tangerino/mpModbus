@@ -1,0 +1,124 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mpmodbus"
+dynamic = ["version"]
+description = "Async Modbus library with topology, drivers, and dynamic data collection. Runs on CPython and MicroPython."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Carlos Tangerino", email = "carlos.tangerino@gmail.com" },
+]
+keywords = [
+    "modbus",
+    "modbus-rtu",
+    "modbus-tcp",
+    "iot",
+    "micropython",
+    "asyncio",
+    "industrial",
+    "scada",
+]
+# License intentionally unset until the open-source-release decision is made.
+# When chosen, add:
+#   license = { file = "LICENSE" }
+# and one of the SPDX identifiers to classifiers.
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Manufacturing",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: MicroPython",
+    "Topic :: Home Automation",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Hardware",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# Everything dev-only is opt-in; the runtime has zero deps on purpose so the
+# library drops onto a MicroPython board without needing a package manager.
+dev = [
+    "ruff>=0.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/Tangerino/mpModbus"
+Source = "https://github.com/Tangerino/mpModbus"
+Issues = "https://github.com/Tangerino/mpModbus/issues"
+Changelog = "https://github.com/Tangerino/mpModbus/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+# Pure-Python library. Ship just the ``mpmodbus`` package.
+packages = ["mpmodbus", "mpmodbus.transport"]
+
+[tool.setuptools.dynamic]
+# Read version from the single source of truth (so MicroPython can import the
+# module and see the same string as the PyPI metadata).
+version = { attr = "mpmodbus.version.__version__" }
+
+[tool.ruff]
+# Target the lowest supported Python so ruff doesn't suggest 3.12-only idioms.
+target-version = "py311"
+line-length = 100
+extend-exclude = [
+    ".venv",
+    "build",
+    "dist",
+    "config",          # driver JSON files
+    "docs",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle errors
+    "F",     # pyflakes
+    "W",     # pycodestyle warnings
+    "I",     # isort
+    "B",     # bugbear
+    "UP",    # pyupgrade
+    "ARG",   # unused function args -- catches "param declared but never read"
+]
+ignore = [
+    # We deliberately use .format() over f-strings in library code for
+    # broader MicroPython build compatibility.
+    "UP032",
+    # `eval` is intentional in expression.py (with a locked-down globals).
+    "S307",
+    # Line length handled by formatter; ignore hard cap.
+    "E501",
+    # ``from typing import ...`` is avoided on purpose; ruff's own annotation
+    # nudges aren't relevant here.
+    "UP035",
+    "UP006",
+    # ``except asyncio.TimeoutError`` vs ``except TimeoutError`` -- the
+    # rewrite assumes CPython 3.11's alias of the two, which MicroPython
+    # doesn't have. We need the ``asyncio.`` form for portability.
+    "UP041",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    # Test files intentionally define local helper classes etc.
+    "B011",
+    # Test fakes implement abstract Transport methods to satisfy the API;
+    # not every method uses every param. That's the contract, not a bug.
+    "ARG001",
+    "ARG002",
+    "ARG005",
+]
+# ``Accumulator.add(self, value, ts)`` is a uniform contract -- ``ton`` /
+# ``toff`` need ``ts`` to compute elapsed time, the others don't, but the
+# polymorphic API can't drop the parameter. Don't flag the unused side.
+"mpmodbus/aggregation.py" = ["ARG002"]
+
+[tool.ruff.format]
+# Match the existing style (double quotes, trailing commas where natural).
+quote-style = "double"

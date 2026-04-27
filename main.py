@@ -1,0 +1,218 @@
+"""mpModbus sample program.
+
+Drives the high-level :class:`mpModbus` controller against a topology JSON.
+Works unchanged on CPython and MicroPython -- the only platform-specific
+bits are:
+
+* Bringing up Wi-Fi on MicroPython before the Collector starts (CPython
+  is assumed already on a network).
+* Picking which topology JSON to load -- the sample uses
+  ``config/topologies/topology_esp32.json`` on MicroPython and
+  ``config/topologies/topology_mac.json`` on CPython.
+
+Run on CPython::
+
+    python main.py
+
+Run on MicroPython (after deploying with ``deploy_esp32.sh``)::
+
+    >>> import main
+    >>> main.run()
+
+Stop with ``Ctrl-C`` -- the controller's bounded shutdown returns the
+REPL/process within 3 s even if a transport is mid-read.
+
+Want a different topology? Edit ``TOPOLOGY_*`` below or call ``mpModbus``
+directly from your own script -- this file is the simplest possible demo,
+not a configuration UI.
+"""
+
+import sys
+import time
+
+from mpmodbus import comm_state_name, mpModbus
+
+IS_MICROPYTHON = sys.implementation.name == "micropython"
+
+# Per-platform topology pick. Keep both files in ``config/topologies/`` and
+# the sample loads the right one automatically -- no CLI arg, no secrets
+# knob, no environment variable. Edit these two constants if you want to
+# point at a different topology file.
+TOPOLOGY_MICROPYTHON = "config/topologies/topology_esp32.json"
+TOPOLOGY_CPYTHON = "config/topologies/topology_mac.json"
+
+
+# ---------------------------------------------------------------------------
+# Print callbacks (identical on both platforms)
+# ---------------------------------------------------------------------------
+
+def _fmt_time(ts=None) -> str:
+    """``HH:MM:SS`` from a unix timestamp (defaults to now). ``strftime``
+    isn't on every MicroPython port, so format the tuple by hand."""
+    t = time.localtime(int(ts)) if ts is not None else time.localtime()
+    return "{:02d}:{:02d}:{:02d}".format(t[3], t[4], t[5])
+
+
+def _now() -> str:
+    return _fmt_time()
+
+
+def _fmt(v) -> str:
+    if isinstance(v, float):
+        return "{:.3f}".format(v)
+    return str(v)
+
+
+# Column widths for the PERSIST table. Tuned for typical industrial-meter
+# point names (rarely > 20 chars), 16-bit / 32-bit register values, and
+# the small set of reasons (`first` / `changed` / `always` / `periodic:Nm`).
+_COL_TS, _COL_NAME, _COL_VALUE, _COL_UNIT = 8, 22, 14, 5
+
+
+def on_reading(device, frame, values: dict) -> None:
+    print("[{}] READ    {}  {}".format(_now(), device.name, frame.name))
+    keys = list(values.keys())
+    keys.sort()
+    for k in keys:
+        print("    {:<20} {}".format(k, _fmt(values[k])))
+
+
+def on_persist(device, frame, entries: list, ts: float) -> None:
+    """Called once per frame with all maps that fired this cycle.
+
+    ``entries`` is a list of ``(map, value, emit_ts, reason)`` tuples --
+    pass it straight to a bulk-INSERT, an MQTT publish with a JSON array
+    payload, or whatever your storage layer prefers (one round-trip per
+    frame, not one per point).
+
+    ``ts`` is the cycle's persist timestamp -- captured by the Collector
+    at the start of the persist pipeline, so it's the canonical label for
+    the whole batch. Each entry also carries its OWN ``emit_ts`` which
+    can differ from ``ts`` for periodic policies: those snap to the most
+    recent wall-clock boundary (07:03:00, not the actual read time
+    07:03:14), so the per-row column is storage-grade.
+    """
+    n = len(entries)
+    # Use the cycle's ``ts`` for the header so the line groups with the
+    # per-entry ``emit_ts`` rows below it (they were all decided in the
+    # same persist pass).
+    print("[{}] PERSIST {}  {}  ({} entr{})".format(
+        _fmt_time(ts), device.name, frame.name, n,
+        "y" if n == 1 else "ies",
+    ))
+    # Build the row format string from the column-width constants. ``%`` is
+    # used here only to splice ints into a format spec; everything else in
+    # the codebase uses ``.format()`` (broader MicroPython compatibility).
+    fmt = "    {:<%d}  {:<%d}  {:>%d}  {:<%d}  {}" % (  # noqa: UP031
+        _COL_TS, _COL_NAME, _COL_VALUE, _COL_UNIT,
+    )
+    print(fmt.format("time", "name", "value", "unit", "reason"))
+    print(fmt.format(
+        "-" * _COL_TS, "-" * _COL_NAME, "-" * _COL_VALUE,
+        "-" * _COL_UNIT, "-" * 12,
+    ))
+    for m, value, emit_ts, reason in entries:
+        print(fmt.format(
+            _fmt_time(emit_ts), m.name, _fmt(value),
+            m.unit_symbol or "", reason,
+        ))
+
+
+def on_state_change(device, old: int, new: int) -> None:
+    print("[{}] STATE   {}  {} -> {}".format(
+        _now(), device.name, comm_state_name(old), comm_state_name(new),
+    ))
+
+
+def on_error(device, frame, exc) -> None:
+    """Surface bus + device errors. Bus-level errors carry ``device=None``
+    (e.g. transport open failed, connection lost mid-poll) and are the
+    user's only way to learn that an unreachable host or a crossed UART
+    is silently keeping a bus offline -- so we always print them. Per-
+    device errors (poll timeouts, CRC, decode) flow through the same
+    path; on a misbehaving meter you'll see one ERR per failed cycle,
+    which is informative enough to debug without flooding the console."""
+    who = device.name if device is not None else "<bus>"
+    what = frame.name if frame is not None else "-"
+    print("[{}] ERR     {}  {}  {}: {}".format(
+        _now(), who, what, type(exc).__name__, exc,
+    ))
+
+
+# ---------------------------------------------------------------------------
+# MicroPython-only network bootstrap
+# ---------------------------------------------------------------------------
+
+def setup_network_micropython() -> None:
+    """Bring Wi-Fi up from ``secrets.py`` and (optionally) sync NTP.
+
+    Both steps are best-effort: missing ``secrets.py``, missing
+    ``WIFI_SSID``, or NTP failure all just log and proceed. Useful when
+    the topology is RTU-only -- the device works fine without a network.
+    """
+    try:
+        import secrets
+    except ImportError:
+        print("note: no secrets.py; skipping Wi-Fi")
+        return
+
+    ssid = getattr(secrets, "WIFI_SSID", None)
+    if not ssid:
+        print("note: secrets.WIFI_SSID not set; skipping Wi-Fi")
+    else:
+        import network
+        wlan = network.WLAN(network.STA_IF)
+        wlan.active(True)
+        if not wlan.isconnected():
+            print("wifi: connecting to", ssid)
+            wlan.connect(ssid, getattr(secrets, "WIFI_PASSWORD", "") or "")
+            deadline = time.ticks_add(time.ticks_ms(), 30_000)
+            while not wlan.isconnected():
+                if time.ticks_diff(deadline, time.ticks_ms()) <= 0:
+                    print("wifi: timed out -- proceeding without network")
+                    return
+                time.sleep_ms(200)
+        print("wifi: IP =", wlan.ifconfig()[0])
+
+    if getattr(secrets, "SYNC_NTP", True):
+        try:
+            import ntptime
+            host = getattr(secrets, "NTP_HOST", None)
+            if host:
+                ntptime.host = host
+            ntptime.settime()
+            t = time.localtime()
+            print("ntp: {:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d} UTC".format(
+                t[0], t[1], t[2], t[3], t[4], t[5]))
+        except Exception as exc:
+            print("ntp: skipped (", exc, ")")
+
+
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
+
+def run() -> None:
+    if IS_MICROPYTHON:
+        setup_network_micropython()
+
+    topo = TOPOLOGY_MICROPYTHON if IS_MICROPYTHON else TOPOLOGY_CPYTHON
+    print()
+    print("=" * 60)
+    print("mpModbus sample -- topology:", topo)
+    print("=" * 60)
+
+    ctx = mpModbus(
+        topo,
+        on_reading=on_reading,
+        on_persist=on_persist,
+        on_state_change=on_state_change,
+        on_error=on_error,
+    )
+    # Blocks until Ctrl-C; the controller's bounded shutdown takes care
+    # of closing transports cleanly.
+    ctx.run()
+
+
+if __name__ == "__main__":
+    run()

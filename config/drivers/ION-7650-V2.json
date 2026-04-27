@@ -1,0 +1,358 @@
+{
+  "offset": 1,
+  "attributes": {
+    "category": "RTU",
+    "modelo": "ION-7650",
+    "fabricante": "Schneider Electric"
+  },
+  "frames": [
+    {
+      "register_count": 4,
+      "function": 3,
+      "start_register": 4001,
+      "maps": [
+        {
+          "register": "topo.get('quatro', 44)",
+          "format": "native",
+          "persist": "1m",
+          "name": "quatro",
+          "scale": 10,
+          "post_script": "value + 1"
+        },
+        {
+          "register": "topo.get('tp', 1) * topo.get('tp', 1)",
+          "format": "native",
+          "persist": "1m",
+          "name": "tp_tc"
+        },
+        {
+          "register": "topo.get('tc', 99)",
+          "format": "native",
+          "persist": "1m",
+          "name": "tc"
+        },
+        {
+          "enum": "4W-Wye or 9S 4 Wire Wye/Delta,Delta or 35S - 3 Wire,Single,Demo,3W-Wye or 36S - 4 Wire Wye,Direct-Delta,29S - 4 Wire Wye",
+          "register": 4001,
+          "format": "uint16",
+          "persist": "on_change",
+          "name": "volts_mode"
+        },
+        {
+          "enum": "Normal,Inverted",
+          "register": 4002,
+          "format": "uint16",
+          "persist": "on_change",
+          "name": "PM I1 Polarity"
+        },
+        {
+          "enum": "Normal,Inverted",
+          "register": 4003,
+          "format": "uint16",
+          "persist": "on_change",
+          "name": "PM I2 Polarity"
+        },
+        {
+          "enum": "Normal,Inverted",
+          "register": 4004,
+          "format": "uint16",
+          "persist": "on_change",
+          "name": "PM I3 Polarity"
+        }
+      ],
+      "disabled": false,
+      "name": "Config"
+    },
+    {
+      "register_count": 8,
+      "start_register": 6001,
+      "maps": [
+        {
+          "persist": "on_change",
+          "format": "uint32",
+          "register": 6001,
+          "name": "pt_primary"
+        },
+        {
+          "persist": "on_change",
+          "format": "uint32",
+          "register": 6003,
+          "name": "pt_secondary"
+        },
+        {
+          "persist": "on_change",
+          "format": "uint32",
+          "register": 6005,
+          "name": "ct_primary"
+        },
+        {
+          "persist": "on_change",
+          "format": "uint32",
+          "register": 6007,
+          "name": "ct_secondary"
+        }
+      ],
+      "function": 3,
+      "name": "TP-TC"
+    },
+    {
+      "register_count": 8,
+      "start_register": 230,
+      "maps": [
+        {
+          "persist": "15m",
+          "register": 230,
+          "unit_symbol": "kWh",
+          "format": "int32",
+          "name": "kwh_index",
+          "scale": "value * topo.get('tp', 1) * topo.get('tc', 1)"
+        },
+        {
+          "persist": "15m",
+          "register": 234,
+          "unit_symbol": "kVArh",
+          "format": "int32",
+          "name": "kvarh_ind_index",
+          "scale": "value * topo.get('tp', 1) * topo.get('tc', 1)"
+        },
+        {
+          "persist": "15m",
+          "register": 236,
+          "unit_symbol": "kVArh",
+          "format": "int32",
+          "name": "kvarh_cap_index",
+          "scale": "value * topo.get('tp', 1) * topo.get('tc', 1)"
+        }
+      ],
+      "function": 3,
+      "name": "Energies"
+    },
+    {
+      "start_register": 1901,
+      "maps": [
+        {
+          "persist": "1m",
+          "register": 1901,
+          "unit_symbol": "",
+          "format": "uint16",
+          "name": "sn_1"
+        },
+        {
+          "persist": "1m",
+          "register": 1902,
+          "unit_symbol": "",
+          "format": "uint16",
+          "name": "sn_2"
+        },
+        {
+          "persist": "1m",
+          "register": 1903,
+          "unit_symbol": "",
+          "format": "uint16",
+          "name": "sn_3"
+        },
+        {
+          "persist": "1m",
+          "register": 1904,
+          "unit_symbol": "",
+          "format": "uint16",
+          "name": "sn_4"
+        },
+        {
+          "persist": "1m",
+          "register": 1905,
+          "unit_symbol": "",
+          "format": "uint16",
+          "name": "sn_5"
+        },
+        {
+          "persist": "on_change",
+          "register": "string_c([@sn_1, @sn_2, @sn_3, @sn_4, @sn_5])",
+          "unit_symbol": "",
+          "format": "string",
+          "name": "firmware_revision"
+        }
+      ],
+      "name": "Revision",
+      "obs": "Factory module registers",
+      "disabled": 1,
+      "register_count": 5,
+      "function": 3
+    },
+    {
+      "register_count": 76,
+      "start_register": 150,
+      "maps": [
+        {
+          "persist": "1m",
+          "format": "uint16",
+          "scale": 0.1,
+          "name": "pm_i1",
+          "register": 150,
+          "unit_symbol": "A"
+        },
+        {
+          "scale": 0.1,
+          "persist": "1m",
+          "register": 151,
+          "unit_symbol": "A",
+          "format": "uint16",
+          "name": "pm_i2"
+        },
+        {
+          "scale": 0.1,
+          "persist": "1m",
+          "register": 152,
+          "unit_symbol": "A",
+          "format": "uint16",
+          "name": "pm_i3"
+        },
+        {
+          "scale": 0.1,
+          "persist": "1m",
+          "register": 155,
+          "unit_symbol": "A",
+          "format": "uint16",
+          "name": "pm_i"
+        },
+        {
+          "persist": "1m",
+          "register": 178,
+          "unit_symbol": "V",
+          "format": "int32",
+          "name": "pm_v12"
+        },
+        {
+          "persist": "1m",
+          "register": 180,
+          "unit_symbol": "V",
+          "format": "int32",
+          "name": "pm_v23"
+        },
+        {
+          "persist": "1m",
+          "register": 182,
+          "unit_symbol": "V",
+          "format": "int32",
+          "name": "pm_v31"
+        },
+        {
+          "persist": "1m",
+          "register": 168,
+          "unit_symbol": "V",
+          "format": "int32",
+          "name": "pm_v1"
+        },
+        {
+          "persist": "1m",
+          "register": 170,
+          "unit_symbol": "V",
+          "format": "int32",
+          "name": "pm_v2"
+        },
+        {
+          "persist": "1m",
+          "register": 172,
+          "unit_symbol": "V",
+          "format": "int32",
+          "name": "pm_v3"
+        },
+        {
+          "persist": "1m",
+          "register": 198,
+          "unit_symbol": "kW",
+          "format": "int32",
+          "name": "pm_w1"
+        },
+        {
+          "persist": "1m",
+          "register": 200,
+          "unit_symbol": "kW",
+          "format": "int32",
+          "name": "pm_w2"
+        },
+        {
+          "persist": "1m",
+          "register": 202,
+          "unit_symbol": "kW",
+          "format": "int32",
+          "name": "pm_w3"
+        },
+        {
+          "persist": "1m",
+          "format": "int32",
+          "register": 204,
+          "name": "pm_w",
+          "unit_symbol": "kW"
+        },
+        {
+          "persist": "1m",
+          "register": 208,
+          "unit_symbol": "kVAr",
+          "format": "int32",
+          "name": "pm_var1"
+        },
+        {
+          "persist": "1m",
+          "register": 210,
+          "unit_symbol": "kVAr",
+          "format": "int32",
+          "name": "pm_var2"
+        },
+        {
+          "persist": "1m",
+          "register": 212,
+          "unit_symbol": "kVAr",
+          "format": "int32",
+          "name": "pm_var3"
+        },
+        {
+          "persist": "1m",
+          "register": 214,
+          "unit_symbol": "kVAr",
+          "format": "int32",
+          "name": "pm_var"
+        },
+        {
+          "persist": "1m",
+          "register": 218,
+          "unit_symbol": "KVA",
+          "format": "int32",
+          "name": "pm_va1"
+        },
+        {
+          "persist": "1m",
+          "register": 220,
+          "unit_symbol": "KVA",
+          "format": "int32",
+          "name": "pm_va2"
+        },
+        {
+          "persist": "1m",
+          "register": 222,
+          "unit_symbol": "KVA",
+          "format": "int32",
+          "name": "pm_va3"
+        },
+        {
+          "persist": "1m",
+          "register": 224,
+          "unit_symbol": "kVA",
+          "format": "int32",
+          "name": "pm_va"
+        },
+        {
+          "scale": 0.1,
+          "persist": "1m",
+          "register": 159,
+          "unit_symbol": "Hz",
+          "format": "int16",
+          "name": "pm_hz"
+        }
+      ],
+      "function": 3,
+      "name": "Common measurements"
+    }
+  ],
+  "name": "ION-7650-V2"
+}

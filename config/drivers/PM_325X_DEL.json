@@ -1,0 +1,452 @@
+{
+  "driver_info": "https://www.productinfo.schneider-electric.com/pm3200/pm3200-user-manual/PM3200%20User%20Manual/English/BM_PM3200SeriesUserManual_0000831598.ditamap/$/C_PowerQuality_0000844951",
+  "name": "PM_325X_DEL",
+  "offset": 1,
+  "attributes": {
+    "category": "SUB",
+    "modelo": "PM325X",
+    "fabricante": "Schneider"
+  },
+  "frames": [
+    {
+      "function": 3,
+      "disabled": 1,
+      "start_register": 50,
+      "register_count": 20,
+      "maps": [
+        {
+          "persist": "onchange",
+          "register": 50,
+          "format": "string_c",
+          "name": "meter_model"
+        }
+      ],
+      "name": "meter_model"
+    },
+    {
+      "function": 3,
+      "disabled": 1,
+      "start_register": 2004,
+      "register_count": 36,
+      "maps": [
+        {
+          "persist": "onchange",
+          "register": 2014,
+          "format": "uint16",
+          "name": "phases"
+        },
+        {
+          "persist": "onchange",
+          "register": 2015,
+          "format": "uint16",
+          "name": "wires"
+        },
+        {
+          "enum": "1PH2W L-N,1PH2W L-L,1PH3W L-L with N,3PH3W,,,,,,,,3PH4W,,1PH4W multi L with N",
+          "format": "uint16",
+          "register": 2016,
+          "persist": "onchange",
+          "name": "power_system"
+        },
+        {
+          "persist": "onchange",
+          "register": 2025,
+          "format": "uint16",
+          "name": "number_of_vts"
+        },
+        {
+          "persist": "onchange",
+          "register": 2026,
+          "format": "float32",
+          "name": "vt_primary"
+        },
+        {
+          "persist": "onchange",
+          "register": 2028,
+          "format": "uint16",
+          "name": "vt_secondary"
+        },
+        {
+          "persist": "onchange",
+          "register": 2029,
+          "format": "uint16",
+          "name": "number_of_cts"
+        },
+        {
+          "persist": "onchange",
+          "register": 2030,
+          "format": "uint16",
+          "name": "ct_primary"
+        },
+        {
+          "persist": "onchange",
+          "register": 2031,
+          "format": "uint16",
+          "name": "ct_secondary"
+        },
+        {
+          "enum": "Direct Connect,3PH3W (2 VTs),3PH4W (3 VTs)",
+          "format": "uint16",
+          "register": 2036,
+          "persist": "onchange",
+          "name": "vt_connection_type"
+        }
+      ],
+      "name": "Meter setup and status"
+    },
+    {
+      "function": 3,
+      "disabled": 1,
+      "start_register": 90,
+      "register_count": 6,
+      "maps": [
+        {
+          "persist": "never",
+          "unit_symbol": "",
+          "register": 90,
+          "name": "product_identifier",
+          "iEM3255": 3205,
+          "iEM3350": 0,
+          "iEM3250": 3203,
+          "format": "uint16",
+          "iEM3355": 0,
+          "PM3255": 13204
+        }
+      ],
+      "name": "product_identifier"
+    },
+    {
+      "name": "Energias",
+      "function": 3,
+      "start_register": 3204,
+      "register_count": 24,
+      "maps": [
+        {
+          "scale": 0.001,
+          "format": "int64",
+          "register": 3204,
+          "persist": "never",
+          "name": "kwh_index_rec"
+        },
+        {
+          "scale": 0.001,
+          "format": "int64",
+          "register": 3208,
+          "persist": "never",
+          "name": "kwh_index_del"
+        },
+        {
+          "persist": "15m",
+          "register": "@kwh_index_rec",
+          "format": "virtual",
+          "name": "kwh_index"
+        },
+        {
+          "scale": 0.001,
+          "format": "int64",
+          "register": 3220,
+          "persist": "never",
+          "name": "ind"
+        },
+        {
+          "persist": "15m",
+          "register": "0 if @product_identifier == 3203 else @ind",
+          "format": "virtual",
+          "name": "kvarh_ind_index"
+        },
+        {
+          "scale": 0.001,
+          "format": "int64",
+          "register": 3224,
+          "persist": "never",
+          "name": "cap"
+        },
+        {
+          "persist": "15m",
+          "register": "0 if @product_identifier == 3203 else @cap",
+          "format": "virtual",
+          "name": "kvarh_cap_index"
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "start_register": 3000,
+      "maps": [
+        {
+          "name": "meter_started",
+          "persist": "never",
+          "format": "virtual",
+          "register": "int(0)",
+          "agg": "count",
+          "remark": "set count of scans, so we know when the meter started communicating"
+        },
+        {
+          "name": "last_scan",
+          "format": "virtual",
+          "register": "@epoch",
+          "persist": "15m",
+          "remark": "detect last scan. For CPFL genset. Will be used to determine alarms"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3000,
+          "format": "float32",
+          "name": "pm_i1"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3002,
+          "format": "float32",
+          "name": "pm_i2"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3004,
+          "format": "float32",
+          "name": "pm_i3"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3006,
+          "format": "float32",
+          "name": "pm_i"
+        },
+        {
+          "persist": "15m",
+          "register": 3012,
+          "format": "float32",
+          "name": "i1_unbalance"
+        },
+        {
+          "persist": "15m",
+          "register": 3014,
+          "format": "float32",
+          "name": "i2_unbalance"
+        },
+        {
+          "persist": "15m",
+          "register": 3016,
+          "format": "float32",
+          "name": "i3_unbalance"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3020,
+          "format": "float32",
+          "name": "pm_v12"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3022,
+          "format": "float32",
+          "name": "pm_v23"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3024,
+          "format": "float32",
+          "name": "pm_v31"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3026,
+          "format": "float32",
+          "name": "pm_v_ll"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3028,
+          "format": "float32",
+          "name": "pm_v1"
+        },
+        {
+          "persist": "15m",
+          "format": "float32",
+          "register": 3028,
+          "agg": "min",
+          "name": "pm_v_a_min"
+        },
+        {
+          "persist": "15m",
+          "format": "float32",
+          "register": 3028,
+          "agg": "max",
+          "name": "pm_v_a_max"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3030,
+          "format": "float32",
+          "name": "pm_v2"
+        },
+        {
+          "persist": "15m",
+          "format": "float32",
+          "register": 3030,
+          "agg": "min",
+          "name": "pm_v_b_min"
+        },
+        {
+          "persist": "15m",
+          "format": "float32",
+          "register": 3030,
+          "agg": "max",
+          "name": "pm_v_b_max"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3032,
+          "format": "float32",
+          "name": "pm_v3"
+        },
+        {
+          "persist": "15m",
+          "format": "float32",
+          "register": 3032,
+          "agg": "min",
+          "name": "pm_v_c_min"
+        },
+        {
+          "persist": "15m",
+          "format": "float32",
+          "register": 3032,
+          "agg": "max",
+          "name": "pm_v_c_max"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3036,
+          "format": "float32",
+          "name": "pm_v_ln"
+        },
+        {
+          "persist": "15m",
+          "register": 3038,
+          "format": "float32",
+          "name": "v12_unbalance"
+        },
+        {
+          "persist": "15m",
+          "register": 3040,
+          "format": "float32",
+          "name": "v23_unbalance"
+        },
+        {
+          "persist": "15m",
+          "register": 3042,
+          "format": "float32",
+          "name": "v31_unbalance"
+        },
+        {
+          "persist": "15m",
+          "register": 3046,
+          "format": "float32",
+          "name": "v1_unbalance"
+        },
+        {
+          "persist": "15m",
+          "register": 3048,
+          "format": "float32",
+          "name": "v2_unbalance"
+        },
+        {
+          "persist": "15m",
+          "register": 3050,
+          "format": "float32",
+          "name": "v3_unbalance"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3054,
+          "format": "float32",
+          "name": "pm_w1"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3056,
+          "format": "float32",
+          "name": "pm_w2"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3058,
+          "format": "float32",
+          "name": "pm_w3"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3060,
+          "format": "float32",
+          "name": "pm_w"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3062,
+          "format": "float32",
+          "name": "pm_var1"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3064,
+          "format": "float32",
+          "name": "pm_var2"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3066,
+          "format": "float32",
+          "name": "pm_var3"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3068,
+          "format": "float32",
+          "name": "pm_var"
+        },
+        {
+          "persist": "never",
+          "register": 3084,
+          "format": "float32",
+          "name": "power_factor"
+        },
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": "@power_factor - int(@power_factor)",
+          "format": "virtual",
+          "name": "pm_pf"
+        }
+      ],
+      "register_count": 86,
+      "name": "Common"
+    },
+    {
+      "function": 3,
+      "start_register": 3132,
+      "maps": [
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3132,
+          "format": "float32",
+          "name": "pm_temp_c"
+        }
+      ],
+      "register_count": 2,
+      "name": "Temperature"
+    },
+    {
+      "function": 3,
+      "start_register": 3110,
+      "maps": [
+        {
+          "persist": "'15m' if @meter_started >= 2 else 'always'",
+          "register": 3110,
+          "format": "float32",
+          "name": "pm_hz"
+        }
+      ],
+      "register_count": 2,
+      "name": "Freq"
+    }
+  ]
+}

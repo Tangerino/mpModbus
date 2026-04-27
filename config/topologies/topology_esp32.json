@@ -1,0 +1,19 @@
+[
+  {
+    "name": "modbus_rtu://1?baud=9600&bits=8&parity=N&stopbits=1&tx=20&rx=35",
+    "enabled": true,
+    "pause_after_error": 10.0,
+    "devices": [
+      {
+        "node": 3,
+        "name": "ION-rtu-esp32",
+        "type": "ION-7650-V2",
+        "enabled": true,
+        "polling_interval": 5,
+        "timeout": 3,
+        "retries": 0,
+        "pause_after_error": 0
+      }
+    ]
+  }
+]

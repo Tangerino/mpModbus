@@ -1,0 +1,276 @@
+{
+  "name": "PM-1200-V2",
+  "offset": 1,
+  "attributes": {
+    "category": "SUB",
+    "modelo": "PM-1200",
+    "fabricante": "Schneider"
+  },
+  "frames": [
+    {
+      "function": 3,
+      "name": "Configuration TP/TC",
+      "register_count": 40,
+      "start_register": 101,
+      "maps": [
+        {
+          "format": "float32s",
+          "register": 101,
+          "name": "tc_primario",
+          "unit_symbol": "",
+          "persist": "never",
+          "precision": 0
+        },
+        {
+          "format": "float32s",
+          "register": 103,
+          "name": "tc_secundario",
+          "unit_symbol": "",
+          "persist": "never",
+          "precision": 0
+        },
+        {
+          "format": "float32s",
+          "register": 105,
+          "name": "tp_primario",
+          "unit_symbol": "",
+          "persist": "never",
+          "precision": 0
+        },
+        {
+          "format": "float32s",
+          "register": 107,
+          "name": "tp_secundario",
+          "unit_symbol": "",
+          "persist": "never",
+          "precision": 0
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "name": "Energy",
+      "register_count": 20,
+      "start_register": 3121,
+      "maps": [
+        {
+          "format": "float32s",
+          "register": 3123,
+          "name": "kwh_index",
+          "unit_symbol": "kWh",
+          "scale": 0.001,
+          "precision": 3
+        },
+        {
+          "format": "float32s",
+          "register": 3125,
+          "name": "kvarh_ind_index",
+          "unit_symbol": "kVArh",
+          "scale": 0.001,
+          "precision": 3
+        },
+        {
+          "format": "float32s",
+          "register": 3131,
+          "name": "kvarh_cap_index",
+          "unit_symbol": "kVArh",
+          "scale": 0.001,
+          "precision": 3
+        }
+      ]
+    },
+    {
+      "name": "Common measurements 3 phase",
+      "function": 3,
+      "start_register": 3001,
+      "register_count": 20,
+      "maps": [
+        {
+          "format": "float32s",
+          "register": 3015,
+          "name": "pm_hz",
+          "unit_symbol": "Hz",
+          "persist": "never",
+          "precision": 1
+        },
+        {
+          "format": "float32s",
+          "register": 3013,
+          "name": "pm_i",
+          "unit_symbol": "A",
+          "persist": "never"
+        },
+        {
+          "format": "float32s",
+          "register": 3009,
+          "name": "pm_v_ll",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32s",
+          "register": 3011,
+          "name": "pm_v_ln",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32s",
+          "register": 3003,
+          "name": "pm_w",
+          "unit_symbol": "kW",
+          "persist": "never",
+          "scale": 0.001
+        },
+        {
+          "format": "float32s",
+          "register": 3005,
+          "name": "pm_var",
+          "unit_symbol": "kVAr",
+          "persist": "never"
+        }
+      ]
+    },
+    {
+      "name": "Readings Phase A - Bloc RMS phase R",
+      "function": 3,
+      "start_register": 3031,
+      "register_count": 20,
+      "maps": [
+        {
+          "format": "float32s",
+          "register": 3033,
+          "name": "pm_w1",
+          "unit_symbol": "kW",
+          "persist": "never",
+          "scale": 0.001,
+          "precision": 3
+        },
+        {
+          "format": "float32s",
+          "register": 3035,
+          "name": "pm_var1",
+          "unit_symbol": "kVAr",
+          "persist": "never",
+          "scale": 0.001,
+          "precision": 3
+        },
+        {
+          "format": "float32s",
+          "register": 3039,
+          "name": "pm_v12",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32s",
+          "register": 3041,
+          "name": "pm_v1",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32s",
+          "register": 3043,
+          "name": "pm_i1",
+          "unit_symbol": "A",
+          "persist": "never"
+        }
+      ]
+    },
+    {
+      "name": "Active Power Phase B",
+      "function": 3,
+      "start_register": 3061,
+      "register_count": 20,
+      "maps": [
+        {
+          "format": "float32s",
+          "register": 3063,
+          "name": "pm_w2",
+          "unit_symbol": "kW",
+          "persist": "never",
+          "scale": 0.001,
+          "precision": 3
+        },
+        {
+          "format": "float32s",
+          "register": 3065,
+          "name": "pm_var2",
+          "unit_symbol": "kVAr",
+          "persist": "never",
+          "scale": 0.001,
+          "precision": 3
+        },
+        {
+          "format": "float32s",
+          "register": 3069,
+          "name": "pm_v23",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32s",
+          "register": 3071,
+          "name": "pm_v2",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32s",
+          "register": 3073,
+          "name": "pm_i2",
+          "unit_symbol": "A",
+          "persist": "never"
+        }
+      ]
+    },
+    {
+      "name": "Active Power Phase C",
+      "function": 3,
+      "start_register": 3091,
+      "register_count": 20,
+      "maps": [
+        {
+          "format": "float32s",
+          "register": 3093,
+          "name": "pm_w3",
+          "unit_symbol": "kW",
+          "persist": "never",
+          "scale": 0.001,
+          "precision": 3
+        },
+        {
+          "format": "float32s",
+          "register": 3095,
+          "name": "pm_var3",
+          "unit_symbol": "kVAr",
+          "persist": "never",
+          "scale": 0.001,
+          "precision": 3
+        },
+        {
+          "format": "float32s",
+          "register": 3099,
+          "name": "pm_v31",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32s",
+          "register": 3101,
+          "name": "pm_v3",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32s",
+          "register": 3103,
+          "name": "pm_i3",
+          "unit_symbol": "A",
+          "persist": "never"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,952 @@
+{
+    "name": "SG60KTL",
+    "offset": 1,
+    "attributes": {
+        "modelo": "SG60KTL",
+        "fabricante": "Sungrow",
+        "category": "inverter",
+        "stateName": "solar_inversor_detalhe"
+    },
+    "frames": [
+        {
+            "name": "serial",
+            "disabled": "True",
+            "function": 4,
+            "start_register": 4990,
+            "register_count": 12,
+            "maps": [
+                {
+                    "register": 4990,
+                    "format": "string_c",
+                    "name": "serial_number",
+                    "unit_symbol": "",
+                    "persist": "onchange"
+                },
+                {
+                    "register": 5000,
+                    "format": "uint16",
+                    "name": "model",
+                    "unit_symbol": "",
+                    "persist": "onchange"
+                },
+                {
+                    "register": 5001,
+                    "format": "uint16",
+                    "name": "potencia_nominal",
+                    "unit_symbol": "kW",
+                    "persist": "onchange",
+                    "scale": 0.1
+                },
+                {
+                    "register": "{'0x10f': 14, '0x13b': 0, '0x27':8, '0x131': 16, '0x2c0c': 24, '0x2c27': 32, '0x2c46': 24}.get(hex(@model), 16)",
+                    "format": "virtual",
+                    "name": "number_of_strings",
+                    "unit_symbol": "",
+                    "persist": "never"
+                },
+                {
+                    "register": "{'0x10f': 1, '0x13b': 1, '0x27': 2, '0x131': 4, '0x2c0c': 12, '0x2c27': 16, '0x2c46': 12}.get(hex(@model), 16)",
+                    "format": "virtual",
+                    "name": "number_of_mppts",
+                    "unit_symbol": "",
+                    "persist": "never"
+                }
+            ]
+        },
+        {
+            "name": "Clock",
+            "disabled": "True",
+            "remark": "coiote does not need it and raspi will ignore disabilitation",
+            "function": 3,
+            "start_register": 5000,
+            "register_count": 40,
+            "maps": [
+                {
+                    "register": 5000,
+                    "format": "uint16",
+                    "name": "ano",
+                    "unit_symbol": "",
+                    "persist": "never"
+                },
+                {
+                    "register": 5001,
+                    "format": "uint16",
+                    "name": "mes",
+                    "unit_symbol": "",
+                    "persist": "never"
+                },
+                {
+                    "register": 5002,
+                    "format": "uint16",
+                    "name": "dia",
+                    "unit_symbol": "",
+                    "persist": "never"
+                },
+                {
+                    "register": 5003,
+                    "format": "uint16",
+                    "name": "hora",
+                    "unit_symbol": "",
+                    "persist": "never"
+                },
+                {
+                    "register": 5004,
+                    "format": "uint16",
+                    "name": "minuto",
+                    "unit_symbol": "",
+                    "persist": "never"
+                },
+                {
+                    "register": 5005,
+                    "format": "uint16",
+                    "name": "segundo",
+                    "unit_symbol": "",
+                    "persist": "never"
+                },
+                {
+                    "register": 5007,
+                    "format": "uint16",
+                    "name": "power_limit_status",
+                    "unit_symbol": "",
+                    "persist": "never"
+                },
+                {
+                    "register": 5008,
+                    "format": "uint16",
+                    "name": "power_limit_value",
+                    "unit_symbol": "%",
+                    "persist": "never",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5036,
+                    "format": "uint16",
+                    "name": "reactive_power_ajd_mode",
+                    "unit_symbol": "",
+                    "persist": "never"
+                },
+                {
+                    "register": 5039,
+                    "format": "uint16",
+                    "name": "power_limit_value_kw",
+                    "unit_symbol": "kW",
+                    "persist": "never",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5019,
+                    "format": "int16",
+                    "name": "power_factor_setting",
+                    "unit_symbol": "",
+                    "persist": "never",
+                    "scale": 0.001
+                },
+                {
+                    "register": 5020,
+                    "format": "uint16",
+                    "name": "active_power_overload",
+                    "unit_symbol": "",
+                    "persist": "never"
+                }
+            ]
+        },
+        {
+            "name": "Geral",
+            "function": 4,
+            "start_register": 5000,
+            "register_count": 72,
+            "maps": [
+                {
+                    "register": 5004,
+                    "format": "uint32s",
+                    "name": "pm_wh_produced",
+                    "unit_symbol": "Wh",
+                    "persist": "15m",
+                    "scale": 1000
+                },
+                {
+                    "register": 5006,
+                    "format": "uint32s",
+                    "name": "pm_h_running_time_internal",
+                    "unit_symbol": "h",
+                    "scale": 1,
+                    "persist": "never"
+                },
+                {
+                    "register": 5008,
+                    "format": "int16",
+                    "name": "pm_temp",
+                    "unit_symbol": "C",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5011,
+                    "format": "uint16",
+                    "name": "pm_mppt1_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5012,
+                    "format": "uint16",
+                    "name": "pm_mppt1_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5013,
+                    "format": "uint16",
+                    "name": "pm_mppt2_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 2 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5014,
+                    "format": "uint16",
+                    "name": "pm_mppt2_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 2 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5015,
+                    "format": "uint16",
+                    "name": "pm_mppt3_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 3 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5016,
+                    "format": "uint16",
+                    "name": "pm_mppt3_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 3 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5017,
+                    "format": "uint32s",
+                    "name": "pm_dc_w",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "unit_symbol": "W",
+                    "scale": 1
+                },
+                {
+                    "register": 5019,
+                    "format": "uint16",
+                    "name": "pm_grid_v1",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "unit_symbol": "V",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5020,
+                    "format": "uint16",
+                    "name": "pm_grid_v2",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "unit_symbol": "V",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5021,
+                    "format": "uint16",
+                    "name": "pm_grid_v3",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "unit_symbol": "V",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5022,
+                    "format": "uint16",
+                    "name": "pm_grid_i1",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5023,
+                    "format": "uint16",
+                    "name": "pm_grid_i2",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5024,
+                    "format": "uint16",
+                    "name": "pm_grid_i3",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5031,
+                    "format": "uint32s",
+                    "name": "pm_grid_w",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "unit_symbol": "W",
+                    "scale": 1
+                },
+                {
+                    "register": 5031,
+                    "format": "uint32s",
+                    "name": "pm_grid_w_inst",
+                    "persist": "never",
+                    "unit_symbol": "W",
+                    "scale": 1
+                },
+                {
+                    "register": "(1 if @pm_grid_w_inst is not None and @pm_grid_w_inst > 0.1 else 0)",
+                    "format": "virtual",
+                    "agg": "ton",
+                    "reset_timer": false,
+                    "name": "running_seconds",
+                    "persist": "never",
+                    "unit_symbol": "s"
+                },
+                {
+                    "register": "(@running_seconds/3600)",
+                    "format": "virtual",
+                    "agg": "last",
+                    "name": "pm_h_running_time",
+                    "persist": "15m",
+                    "unit_symbol": "h"
+                },
+                {
+                    "register": 5033,
+                    "format": "uint32s",
+                    "name": "pm_grid_var",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "unit_symbol": "VAr",
+                    "scale": 1
+                },
+                {
+                    "register": 5035,
+                    "format": "int16",
+                    "name": "pm_grid_pf",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "scale": 0.001,
+                    "unit_symbol": ""
+                },
+                {
+                    "register": 5036,
+                    "format": "uint16",
+                    "name": "pm_grid_hz",
+                    "persist": "'15m' if @pm_op_mode != 5120 else 'never'",
+                    "unit_symbol": "Hz",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5038,
+                    "format": "uint16",
+                    "name": "pm_op_mode",
+                    "persist": "onchange",
+                    "unit_symbol": ""
+                },
+                {
+                    "register": 5045,
+                    "format": "uint16",
+                    "name": "pm_fault_code",
+                    "persist": "onchange",
+                    "unit_symbol": ""
+                },
+                {
+                    "register": 5071,
+                    "format": "uint16",
+                    "name": "pm_impedance_gnd",
+                    "unit_symbol": "kohm",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode not in [5120,4608] else 'never'"
+                }
+            ]
+        },
+        {
+            "name": "Geral - 2o bloco",
+            "disabled": "@number_of_mppts < 4",
+            "function": 4,
+            "start_register": 5115,
+            "register_count": 32,
+            "maps": [
+                {
+                    "register": 5115,
+                    "format": "uint16",
+                    "name": "pm_mppt4_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 4 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5116,
+                    "format": "uint16",
+                    "name": "pm_mppt4_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 4 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5117,
+                    "format": "uint16",
+                    "name": "pm_mppt5_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 5 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5118,
+                    "format": "uint16",
+                    "name": "pm_mppt5_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 5 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5119,
+                    "format": "uint16",
+                    "name": "pm_mppt6_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 6 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5120,
+                    "format": "uint16",
+                    "name": "pm_mppt6_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 6 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5121,
+                    "format": "uint16",
+                    "name": "pm_mppt7_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 7 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5122,
+                    "format": "uint16",
+                    "name": "pm_mppt7_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 7 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5123,
+                    "format": "uint16",
+                    "name": "pm_mppt8_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 8 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5124,
+                    "format": "uint16",
+                    "name": "pm_mppt8_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 8 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5130,
+                    "format": "uint16",
+                    "name": "pm_mppt9_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 9 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5131,
+                    "format": "uint16",
+                    "name": "pm_mppt9_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 9 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5132,
+                    "format": "uint16",
+                    "name": "pm_mppt10_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 10 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5133,
+                    "format": "uint16",
+                    "name": "pm_mppt10_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 10 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5134,
+                    "format": "uint16",
+                    "name": "pm_mppt11_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 11 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5135,
+                    "format": "uint16",
+                    "name": "pm_mppt11_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 11 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5136,
+                    "format": "uint16",
+                    "name": "pm_mppt12_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 12 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5137,
+                    "format": "uint16",
+                    "name": "pm_mppt12_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 12 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5146,
+                    "format": "int16",
+                    "name": "pm_voltage_gnd",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode not in [5120,4608] else 'never'",
+                    "scale": 0.1
+                }
+            ]
+        },
+        {
+            "name": "MPPTs 12 a 16",
+            "disabled": "True or @number_of_mppts < 13",
+            "remark": "nao funcionou, apesar de estar no manual",
+            "function": 4,
+            "start_register": 5186,
+            "register_count": 8,
+            "maps": [
+                {
+                    "register": 5186,
+                    "format": "uint16",
+                    "name": "pm_mppt13_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 13 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5187,
+                    "format": "uint16",
+                    "name": "pm_mppt13_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 13 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5188,
+                    "format": "uint16",
+                    "name": "pm_mppt14_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 14 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5189,
+                    "format": "uint16",
+                    "name": "pm_mppt14_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 14 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5190,
+                    "format": "uint16",
+                    "name": "pm_mppt15_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 15 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5191,
+                    "format": "uint16",
+                    "name": "pm_mppt14_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 15 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5192,
+                    "format": "uint16",
+                    "name": "pm_mppt16_v",
+                    "unit_symbol": "V",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 16 else 'never'",
+                    "scale": 0.1
+                },
+                {
+                    "register": 5193,
+                    "format": "uint16",
+                    "name": "pm_mppt16_i",
+                    "unit_symbol": "A",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_mppts >= 16 else 'never'",
+                    "scale": 0.1
+                }
+            ]
+        },
+        {
+            "name": "Strings - 1o leva",
+            "disabled": "@number_of_strings == 0",
+            "function": 4,
+            "start_register": 7013,
+            "register_count": 19,
+            "maps": [
+                {
+                    "register": 7013,
+                    "format": "uint16",
+                    "name": "pm_i1",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 1 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7014,
+                    "format": "uint16",
+                    "name": "pm_i2",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 2 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7015,
+                    "format": "uint16",
+                    "name": "pm_i3",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 3 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7016,
+                    "format": "uint16",
+                    "name": "pm_i4",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 4 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7017,
+                    "format": "uint16",
+                    "name": "pm_i5",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 5 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7018,
+                    "format": "uint16",
+                    "name": "pm_i6",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 6 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7019,
+                    "format": "uint16",
+                    "name": "pm_i7",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 7 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7020,
+                    "format": "uint16",
+                    "name": "pm_i8",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 8 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7021,
+                    "format": "uint16",
+                    "name": "pm_i9",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 9 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7022,
+                    "format": "uint16",
+                    "name": "pm_i10",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 10 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7023,
+                    "format": "uint16",
+                    "name": "pm_i11",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 11 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7024,
+                    "format": "uint16",
+                    "name": "pm_i12",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 12 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7025,
+                    "format": "uint16",
+                    "name": "pm_i13",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 13 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7026,
+                    "format": "uint16",
+                    "name": "pm_i14",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 14 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7027,
+                    "format": "uint16",
+                    "name": "pm_i15",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 15 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7028,
+                    "format": "uint16",
+                    "name": "pm_i16",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 16 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7029,
+                    "format": "uint16",
+                    "name": "pm_i17",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 17 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7030,
+                    "format": "uint16",
+                    "name": "pm_i18",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 18 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                }
+            ]
+        },
+        {
+            "name": "Strings - 2a leva",
+            "disabled": "@number_of_strings < 19",
+            "function": 4,
+            "start_register": 7031,
+            "register_count": 14,
+            "maps": [
+                {
+                    "register": 7031,
+                    "format": "uint16",
+                    "name": "pm_i19",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 19 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7032,
+                    "format": "uint16",
+                    "name": "pm_i20",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 20 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7033,
+                    "format": "uint16",
+                    "name": "pm_i21",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 21 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7034,
+                    "format": "uint16",
+                    "name": "pm_i22",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 22 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7035,
+                    "format": "uint16",
+                    "name": "pm_i23",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 23 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7036,
+                    "format": "uint16",
+                    "name": "pm_i24",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 24 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7037,
+                    "format": "uint16",
+                    "name": "pm_i25",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 25 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7038,
+                    "format": "uint16",
+                    "name": "pm_i26",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 26 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7039,
+                    "format": "uint16",
+                    "name": "pm_i27",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 27 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7040,
+                    "format": "uint16",
+                    "name": "pm_i28",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 28 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7041,
+                    "format": "uint16",
+                    "name": "pm_i29",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 29 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7042,
+                    "format": "uint16",
+                    "name": "pm_i30",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 30 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7043,
+                    "format": "uint16",
+                    "name": "pm_i31",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 31 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                },
+                {
+                    "register": 7044,
+                    "format": "uint16",
+                    "name": "pm_i32",
+                    "agg": "avg",
+                    "persist": "'15m' if @pm_op_mode != 5120 and @number_of_strings >= 32 else 'never'",
+                    "unit_symbol": "A",
+                    "scale": 0.01
+                }
+            ]
+        }
+    ]
+}

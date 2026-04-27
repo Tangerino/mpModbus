@@ -1,0 +1,34 @@
+# Build / dist artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Deploy script staging (mpremote upload buffer)
+.deploy_stage/
+
+# Local credentials -- never commit these.
+secrets.py
+
+# Coverage / profiling
+.coverage
+htmlcov/
+.tox/
+.pytest_cache/
+.ruff_cache/

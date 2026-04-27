@@ -1,0 +1,73 @@
+{
+  "name": "IO_COUNTER_NOVUS_V2",
+  "attributes": {
+    "modelo": "DIGIRAIL_CONNECT",
+    "fabricante": "NOVUS",
+    "category": "IO"
+  },
+  "offset": 0,
+  "frames": [
+    {
+      "start_register": 0,
+      "function": 3,
+      "register_count": 40,
+      "maps": [
+        {
+          "persist": "onchange",
+          "register": 0,
+          "format": "uint32s",
+          "name": "serial_number"
+        },
+        {
+          "persist": "15m",
+          "register": 22,
+          "format": "uint32s",
+          "name": "pulse_index_0"
+        },
+        {
+          "persist": "15m",
+          "register": 24,
+          "format": "uint32s",
+          "name": "pulse_index_1"
+        },
+        {
+          "persist": "15m",
+          "register": 26,
+          "format": "uint32s",
+          "name": "pulse_index_2"
+        },
+        {
+          "persist": "15m",
+          "register": 28,
+          "format": "uint32s",
+          "name": "pulse_index_3"
+        },
+        {
+          "persist": "15m",
+          "register": 30,
+          "format": "uint32s",
+          "name": "pulse_index_4"
+        },
+        {
+          "persist": "15m",
+          "register": 32,
+          "format": "uint32s",
+          "name": "pulse_index_5"
+        },
+        {
+          "persist": "15m",
+          "register": 34,
+          "format": "uint32s",
+          "name": "pulse_index_6"
+        },
+        {
+          "persist": "15m",
+          "register": 36,
+          "format": "uint32s",
+          "name": "pulse_index_7"
+        }
+      ],
+      "name": "General"
+    }
+  ]
+}

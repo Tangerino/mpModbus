@@ -1,0 +1,36 @@
+[
+  {
+    "name": "modbus_rtu:///dev/tty.usbserial-EB2J4SOL?baud=9600&bits=8&parity=N&stopbits=1",
+    "enabled": true,
+    "pause_after_error": 10.0,
+    "devices": [
+      {
+        "node": 3,
+        "name": "ION-rtu-mac",
+        "type": "ION-7650-V2",
+        "enabled": true,
+        "polling_interval": 1,
+        "timeout": 3.0,
+        "retries": 2,
+        "pause_after_error": 5.0
+      }
+    ]
+  },
+    {
+    "name": "modbus_tcp://192.168.0.200?connect_timeout_ms=2000",
+    "enabled": true,
+    "pause_after_error": 10.0,
+    "devices": [
+      {
+        "node": 3,
+        "name": "ION-tcp-mac",
+        "type": "ION-7650-V2",
+        "enabled": true,
+        "polling_interval": 1,
+        "timeout": 3.0,
+        "retries": 2,
+        "pause_after_error": 5.0
+      }
+    ]
+  }
+]

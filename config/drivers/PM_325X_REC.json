@@ -1,0 +1,87 @@
+{
+  "name": "PM_325X_DEL",
+  "driver_info": "https://www.productinfo.schneider-electric.com/pm3200/pm3200-user-manual/PM3200%20User%20Manual/English/BM_PM3200SeriesUserManual_0000831598.ditamap/$/C_PowerQuality_0000844951",
+  "offset": 1,
+  "attributes": {
+    "category": "SUB",
+    "modelo": "PM325X",
+    "fabricante": "Schneider"
+  },
+  "frames": [
+    {"name": "meter_model", "function": 3, "start_register": 50, "register_count": 20, "disabled": 1, "maps": [
+        { "register": 50, "format": "string_c", "persist": "onchange", "name": "meter_model" }
+      ]},
+    {"name": "Meter setup and status", "function": 3, "start_register": 2004, "register_count": 36, "disabled": 1, "maps": [
+        { "register": 2014, "format": "uint16", "persist": "onchange", "name": "phases" },
+        { "register": 2015, "format": "uint16", "persist": "onchange", "name": "wires" },
+        { "register": 2016, "format": "uint16", "persist": "onchange", "name": "power_system", "enum": "1PH2W L-N,1PH2W L-L,1PH3W L-L with N,3PH3W,,,,,,,,3PH4W,,1PH4W multi L with N"},
+        { "register": 2025, "format": "uint16", "persist": "onchange", "name": "number_of_vts" },
+        { "register": 2026, "format": "float32", "persist": "onchange", "name": "vt_primary" },
+        { "register": 2028, "format": "uint16", "persist": "onchange", "name": "vt_secondary" },
+        { "register": 2029, "format": "uint16", "persist": "onchange", "name": "number_of_cts" },
+        { "register": 2030, "format": "uint16", "persist": "onchange", "name": "ct_primary" },
+        { "register": 2031, "format": "uint16", "persist": "onchange", "name": "ct_secondary" },
+        { "register": 2036, "format": "uint16", "persist": "onchange", "name": "vt_connection_type", "enum": "Direct Connect,3PH3W (2 VTs),3PH4W (3 VTs)"}
+      ]},
+    {"name": "product_identifier", "function": 3, "start_register": 90, "register_count": 6, "disabled": 1, "maps": [
+        { "register": 90, "format": "uint16", "iEM3255": 3205, "name": "product_identifier", "unit_symbol": "", "iEM3350": 0, "iEM3250": 3203, "persist": "never", "iEM3355": 0, "PM3255": 13204 }
+      ]},
+    {"name": "Energias", "function": 3, "start_register": 3204, "register_count": 24, "maps": [
+        {"register": 3204, "format": "int64", "persist": "never", "name": "kwh_index_rec",  "scale": 0.001},
+        {"register": 3208, "format": "int64", "persist": "never", "name": "kwh_index_del",  "scale": 0.001},
+        {"register": "@kwh_index_del", "format": "virtual", "persist": "15m",  "name": "kwh_index"},
+        {"register": 3220, "format": "int64", "persist": "never", "name": "ind", "scale": 0.001},
+        {"register": "0 if @product_identifier == 3203 else @ind", "format": "virtual", "persist": "15m", "name": "kvarh_ind_index" },
+        {"register": 3224, "format": "int64", "persist": "never", "name": "cap", "scale": 0.001},
+        {"register": "0 if @product_identifier == 3203 else @cap", "format": "virtual", "persist": "15m", "name": "kvarh_cap_index" }
+      ]},
+    {"name": "Common", "function": 3, "start_register": 3000, "register_count": 86, "maps": [
+        {"register": 3000, "format": "float32", "persist": "15m", "name": "pm_i1"},
+        {"register": 3002, "format": "float32", "persist": "15m", "name": "pm_i2"},
+        {"register": 3004, "format": "float32", "persist": "15m", "name": "pm_i3"},
+        {"register": 3006, "format": "float32", "persist": "15m", "name": "pm_i"},
+
+        {"register": 3012, "format": "float32", "persist": "15m", "name": "i1_unbalance"},
+        {"register": 3014, "format": "float32", "persist": "15m", "name": "i2_unbalance"},
+        {"register": 3016, "format": "float32", "persist": "15m", "name": "i3_unbalance"},
+
+        {"register": 3020, "format": "float32", "persist": "15m", "name": "pm_v12"},
+        {"register": 3022, "format": "float32", "persist": "15m", "name": "pm_v23"},
+        {"register": 3024, "format": "float32", "persist": "15m", "name": "pm_v31"},
+        {"register": 3026, "format": "float32", "persist": "15m", "name": "pm_v_ll"},
+
+        {"register": 3028, "format": "float32", "persist": "15m", "name": "pm_v1"},
+        {"register": 3030, "format": "float32", "persist": "15m", "name": "pm_v2"},
+        {"register": 3032, "format": "float32", "persist": "15m", "name": "pm_v3"},
+        {"register": 3036, "format": "float32", "persist": "15m", "name": "pm_v_ln"},
+
+        {"register": 3038, "format": "float32", "persist": "15m", "name": "v12_unbalance"},
+        {"register": 3040, "format": "float32", "persist": "15m", "name": "v23_unbalance"},
+        {"register": 3042, "format": "float32", "persist": "15m", "name": "v31_unbalance"},
+
+        {"register": 3046, "format": "float32", "persist": "15m", "name": "v1_unbalance"},
+        {"register": 3048, "format": "float32", "persist": "15m", "name": "v2_unbalance"},
+        {"register": 3050, "format": "float32", "persist": "15m", "name": "v3_unbalance"},
+
+        {"register": 3054, "format": "float32", "persist": "15m", "name": "pm_w1"},
+        {"register": 3056, "format": "float32", "persist": "15m", "name": "pm_w2"},
+        {"register": 3058, "format": "float32", "persist": "15m", "name": "pm_w3"},
+        {"register": 3060, "format": "float32", "persist": "15m", "name": "pm_w"},
+
+        {"register": 3062, "format": "float32", "persist": "15m", "name": "pm_var1"},
+        {"register": 3064, "format": "float32", "persist": "15m", "name": "pm_var2"},
+        {"register": 3066, "format": "float32", "persist": "15m", "name": "pm_var3"},
+        {"register": 3068, "format": "float32", "persist": "15m", "name": "pm_var"},
+
+        {"register": 3084, "format": "float32", "persist": "never", "name": "power_factor"},
+        {"register": "@power_factor - int(@power_factor)", "format": "virtual", "persist": "15m", "name": "pm_pf"}
+      ]},
+
+    {"name": "Temperature", "function": 3, "start_register": 3132, "register_count": 2, "maps": [
+        { "register": 3132, "format": "float32", "persist": "15m", "name": "pm_temp_c" }
+      ]},
+    {"name": "Freq", "function": 3, "start_register": 3110, "register_count": 2, "maps": [
+        { "register": 3110, "format": "float32", "persist": "15m", "name": "pm_hz" }
+      ]}
+  ]
+}

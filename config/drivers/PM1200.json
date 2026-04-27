@@ -1,0 +1,44 @@
+{
+  "name": "PM_1200",
+  "offset": 0,
+  "attributes": {
+    "category": "SUB",
+    "modelo": "PM_1200",
+    "fabricante": "Schneider"
+  },
+  "frames": [
+    {
+      "function": 3,
+      "name": "Energias",
+      "register_count": 70,
+      "start_register": 3900,
+      "maps": [
+        {
+          "format": "float32",
+          "name": "Active Energy",
+          "persist": "15m",
+          "register": 3961,
+          "unit_symbol": "kWh",
+          "scale": 0.001
+        },
+        {
+          "format": "float32",
+          "name": "Reactive Energy",
+          "persist": "15m",
+          "register": 3963,
+          "unit_symbol": "kVArh",
+          "scale": 0.001
+        },
+        {
+          "format": "float32",
+          "name": "Frequency",
+          "persist": "never",
+          "register": 3915,
+          "unit_symbol": "Hz",
+          "scale": 1
+        }
+
+      ]
+    }
+  ]
+}

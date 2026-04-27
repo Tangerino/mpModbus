@@ -1,0 +1,327 @@
+{
+  "name": "PM8000",
+  "offset": 0,
+  "frames": [
+    {
+      "name": "Common measurements",
+      "function": 3,
+      "start_register": 2999,
+      "register_count": 112,
+      "maps": [
+        {
+          "format": "float32",
+          "register": 2999,
+          "name": "pm_i_a",
+          "unit_symbol": "A",
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 3001,
+          "name": "pm_i_b",
+          "unit_symbol": "A",
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 3003,
+          "name": "pm_i_c",
+          "unit_symbol": "A",
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 3005,
+          "name": "pm_i_n",
+          "unit_symbol": "A"
+        },
+        {
+          "format": "float32",
+          "register": 3007,
+          "name": "pm_i_g",
+          "unit_symbol": "A",
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 3009,
+          "name": "pm_i",
+          "unit_symbol": "A",
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 3017,
+          "name": "pm_i_unbalanced_worst",
+          "unit_symbol": "%",
+          "scale_factor": 0.01,
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 3019,
+          "name": "pm_i_ab",
+          "unit_symbol": "V",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3021,
+          "name": "pm_i_bc",
+          "unit_symbol": "V",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3023,
+          "name": "pm_i_ca",
+          "unit_symbol": "V",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3025,
+          "name": "pm_v_ll",
+          "unit_symbol": "V",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3027,
+          "name": "pm_v_an",
+          "unit_symbol": "V",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3029,
+          "name": "pm_v_bn",
+          "unit_symbol": "V",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3031,
+          "name": "pm_v_ca",
+          "unit_symbol": "V",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3035,
+          "name": "pm_v_ln",
+          "unit_symbol": "V",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3051,
+          "name": "pm_v_ln_unbalanced_worst",
+          "unit_symbol": "%",
+          "scale_factor": 0.01,
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 3053,
+          "name": "pm_w_a",
+          "unit_symbol": "W",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3055,
+          "name": "pm_w_b",
+          "unit_symbol": "W",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3057,
+          "name": "pm_w_c",
+          "unit_symbol": "W",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3059,
+          "name": "pm_w",
+          "unit_symbol": "W",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3061,
+          "name": "pm_var_a",
+          "unit_symbol": "VAr",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3063,
+          "name": "pm_var_b",
+          "unit_symbol": "VAr",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3065,
+          "name": "pm_var_c",
+          "unit_symbol": "VAr",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3067,
+          "name": "pm_var",
+          "unit_symbol": "VAr",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3069,
+          "name": "pm_va_a",
+          "unit_symbol": "VA",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3071,
+          "name": "pm_va_b",
+          "unit_symbol": "VA",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3073,
+          "name": "pm_va_c",
+          "unit_symbol": "VA",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3075,
+          "name": "pm_va",
+          "unit_symbol": "VA",
+          "precision": 0
+        },
+        {
+          "format": "float32",
+          "register": 3109,
+          "r2": 3110,
+          "name": "pm_hz",
+          "unit_symbol": "Hz",
+          "precision": 1
+        }
+      ]
+    },
+    {
+      "name": "Energies",
+      "function": 3,
+      "start_register": 3203,
+      "register_count": 100,
+      "maps": [
+        {
+          "format": "int64",
+          "register": 3203,
+          "name": "pm_wh",
+          "unit_symbol": "Wh"
+        },
+        {
+          "format": "int64",
+          "register": 3207,
+          "name": "pm_wh_out",
+          "unit_symbol": "Wh"
+        },
+        {
+          "format": "int64",
+          "register": 3219,
+          "name": "pm_varh",
+          "unit_symbol": "VArh"
+        },
+        {
+          "format": "int64",
+          "register": 3223,
+          "name": "pm_varh_out",
+          "unit_symbol": "VArh"
+        },
+        {
+          "format": "int64",
+          "register": 3235,
+          "name": "pm_vah",
+          "unit_symbol": "VAh"
+        },
+        {
+          "format": "int64",
+          "register": 3239,
+          "name": "pm_vah_out",
+          "unit_symbol": "VAh"
+        }
+      ]
+    },
+    {
+      "name": "THD",
+      "function": 3,
+      "start_register": 21299,
+      "register_count": 36,
+      "maps": [
+        {
+          "format": "float32",
+          "register": 21299,
+          "name": "pm_thd_ia",
+          "unit_symbol": "%",
+          "scale_factor": 0.01,
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 21301,
+          "name": "pm_thd_ib",
+          "unit_symbol": "%",
+          "scale_factor": 0.01,
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 21303,
+          "name": "pm_thd_ic",
+          "unit_symbol": "%",
+          "scale_factor": 0.01,
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 21305,
+          "name": "pm_thd_in",
+          "unit_symbol": "%",
+          "scale_factor": 0.01,
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 21329,
+          "name": "pm_thd_va",
+          "unit_symbol": "%",
+          "scale_factor": 0.01,
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 21331,
+          "name": "pm_thd_vb",
+          "unit_symbol": "%",
+          "scale_factor": 0.01,
+          "precision": 1
+        },
+        {
+          "format": "float32",
+          "register": 21333,
+          "name": "pm_thd_vc",
+          "unit_symbol": "%",
+          "scale_factor": 0.01,
+          "precision": 1
+        }
+      ]
+    }
+  ]
+}

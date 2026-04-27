@@ -1,0 +1,40 @@
+{
+  "name": "WAVESHARE-RELAY",
+  "offset": 0,
+  "attributes": {
+    "fabricante": "Wavwshare",
+    "modelo": "RTU-RELAY"
+  },
+  "frames": [
+    {
+      "name": "Device Address",
+      "function": 3,
+      "start_register": 16384,
+      "register_count": 1,
+      "maps": [
+        {
+          "register": 16384,
+          "format": "uint16",
+          "name": "address",
+          "unit_symbol": "",
+          "persist": "never"
+        }
+      ]
+    },
+    {
+      "name": "Relays",
+      "function": 1,
+      "start_register": 0,
+      "register_count": 8,
+      "maps": [
+        {
+          "register": 0,
+          "format": "uint16",
+          "name": "relay",
+          "unit_symbol": "",
+          "persist": "never"
+        }
+      ]
+    }
+  ]
+}

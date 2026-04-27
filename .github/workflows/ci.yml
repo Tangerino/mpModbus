@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dev dependencies
+        run: pip install -e .[dev]
+      - name: ruff check
+        run: ruff check .
+      - name: ruff format --check
+        run: ruff format --check .
+
+  test-cpython:
+    name: Tests on CPython ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run hermetic test suite
+        run: python run_tests.py
+
+  test-micropython:
+    name: Tests on MicroPython
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache MicroPython unix port
+        id: cache-mp
+        uses: actions/cache@v4
+        with:
+          # Cache the entire mpy build dir keyed by the upstream tag below.
+          # Bump the tag to refresh the cache (and to test on a newer MP).
+          path: ~/micropython
+          key: micropython-v1.22.0-ubuntu-latest
+      - name: Install build deps
+        if: steps.cache-mp.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libffi-dev pkg-config
+      - name: Build MicroPython unix port
+        if: steps.cache-mp.outputs.cache-hit != 'true'
+        run: |
+          git clone --branch v1.22.0 --depth 1 \
+            https://github.com/micropython/micropython.git ~/micropython
+          make -C ~/micropython/mpy-cross
+          make -C ~/micropython/ports/unix submodules
+          make -C ~/micropython/ports/unix
+      - name: Symlink micropython into PATH
+        run: |
+          mkdir -p ~/.local/bin
+          ln -sf ~/micropython/ports/unix/build-standard/micropython ~/.local/bin/micropython
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+      - name: Run hermetic test suite under MicroPython
+        run: micropython run_tests.py

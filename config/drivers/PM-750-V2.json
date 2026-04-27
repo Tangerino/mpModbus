@@ -1,0 +1,211 @@
+{
+  "name": "PM-750-V2",
+  "attributes": {
+    "category": "sub"
+  },
+  "offset": 1,
+  "frames": [
+    {
+      "name": "Energies",
+      "function": 3,
+      "start_register": 1000,
+      "register_count": 6,
+      "maps": [
+        {
+          "format": "float32",
+          "register": 1000,
+          "name": "kwh_index",
+          "unit_symbol": "kWh"
+        },
+        {
+          "format": "float32",
+          "register": 1004,
+          "name": "kvarh_ind_index",
+          "unit_symbol": "kVArh"
+        },
+        {
+          "format": "virtual",
+          "register": "0",
+          "name": "kvarh_cap_index",
+          "unit_symbol": "kVArh"
+        }
+      ]
+    },
+    {
+      "name": "Common measurements",
+      "function": 3,
+      "start_register": 1006,
+      "register_count": 84,
+      "maps": [
+        {
+          "format": "float32",
+          "register": 1034,
+          "name": "pm_i1",
+          "unit_symbol": "A",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1036,
+          "name": "pm_i2",
+          "unit_symbol": "A",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1038,
+          "name": "pm_i3",
+          "unit_symbol": "A",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1018,
+          "name": "pm_i",
+          "unit_symbol": "A",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1054,
+          "name": "pm_v12",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1056,
+          "name": "pm_v23",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1058,
+          "name": "pm_v31",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1014,
+          "name": "pm_v_ll",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1060,
+          "name": "pm_v1",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1062,
+          "name": "pm_v2",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1064,
+          "name": "pm_v3",
+          "unit_symbol": "V",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1066,
+          "name": "pm_w1",
+          "unit_symbol": "kW",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1068,
+          "name": "pm_w2",
+          "unit_symbol": "kW",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1070,
+          "name": "pm_w3",
+          "unit_symbol": "kW",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1006,
+          "name": "pm_w",
+          "unit_symbol": "kW",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1078,
+          "name": "pm_var1",
+          "unit_symbol": "kVAr",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1080,
+          "name": "pm_var2",
+          "unit_symbol": "kVAr",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1082,
+          "name": "pm_var3",
+          "unit_symbol": "kVAr",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1010,
+          "name": "pm_var",
+          "unit_symbol": "kVAr",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1072,
+          "name": "pm_va1",
+          "unit_symbol": "KVA",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1074,
+          "name": "pm_va2",
+          "unit_symbol": "KVA",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1076,
+          "name": "pm_va3",
+          "unit_symbol": "KVA",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1008,
+          "name": "pm_va",
+          "unit_symbol": "kVA",
+          "persist": "never"
+        },
+        {
+          "format": "float32",
+          "register": 1020,
+          "name": "pm_hz",
+          "unit_symbol": "Hz",
+          "persist": "never"
+        }
+      ]
+    }
+  ]
+}

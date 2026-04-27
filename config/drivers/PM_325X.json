@@ -1,0 +1,251 @@
+{
+    "offset": 1,
+    "frames": [
+        {
+            "name": "meter_model",
+            "disabled": 1,
+            "start_register": 50,
+            "maps": [
+                {
+                    "register": 50,
+                    "format": "string_c",
+                    "persist": "never",
+                    "name": "meter_model"
+                }
+            ],
+            "function": 3,
+            "register_count": 20
+        },
+        {
+            "name": "Meter setup and status",
+            "disabled": 1,
+            "start_register": 2004,
+            "maps": [
+                {
+                    "register": 2014,
+                    "format": "uint16",
+                    "persist": "never",
+                    "name": "phases"
+                },
+                {
+                    "register": 2015,
+                    "format": "uint16",
+                    "persist": "never",
+                    "name": "wires"
+                },
+                {
+                    "enum": "1PH2W L-N,1PH2W L-L,1PH3W L-L with N,3PH3W,,,,,,,,3PH4W,,1PH4W multi L with N",
+                    "register": 2016,
+                    "format": "uint16",
+                    "persist": "never",
+                    "name": "power_system"
+                },
+                {
+                    "register": 2025,
+                    "format": "uint16",
+                    "persist": "never",
+                    "name": "number_of_vts"
+                },
+                {
+                    "register": 2026,
+                    "format": "float",
+                    "persist": "never",
+                    "name": "vt_primary"
+                },
+                {
+                    "register": 2028,
+                    "format": "uint16",
+                    "persist": "never",
+                    "name": "vt_secondary"
+                },
+                {
+                    "register": 2029,
+                    "format": "uint16",
+                    "persist": "never",
+                    "name": "number_of_cts"
+                },
+                {
+                    "register": 2030,
+                    "format": "uint16",
+                    "persist": "never",
+                    "name": "ct_primary"
+                },
+                {
+                    "register": 2031,
+                    "format": "uint16",
+                    "persist": "never",
+                    "name": "ct_secondary"
+                },
+                {
+                    "enum": "Direct Connect,3PH3W (2 VTs),3PH4W (3 VTs)",
+                    "register": 2036,
+                    "format": "uint16",
+                    "persist": "never",
+                    "name": "vt_connection_type"
+                }
+            ],
+            "function": 3,
+            "register_count": 36
+        },
+        {
+            "name": "product_identifier",
+            "disabled": 1,
+            "start_register": 90,
+            "maps": [
+                {
+                    "register": 90,
+                    "format": "uint16",
+                    "iEM3255": 3205,
+                    "name": "product_identifier",
+                    "unit_symbol": "",
+                    "iEM3350": 0,
+                    "iEM3250": 3203,
+                    "persist": "never",
+                    "iEM3355": 0
+                }
+            ],
+            "function": 3,
+            "register_count": 6
+        },
+        {
+            "name": "Energias",
+            "start_register": 3204,
+            "maps": [
+                {
+                    "scale": 0.001,
+                    "persist": "15m",
+                    "register": 3204,
+                    "format": "int64",
+                    "unit_symbol": "kWh",
+                    "name": "kwh_index"
+                },
+                {
+                    "scale": 0.001,
+                    "persist": "never",
+                    "register": 3220,
+                    "format": "int64",
+                    "unit_symbol": "kVArh",
+                    "name": "ind"
+                },
+                {
+                    "scale": 1,
+                    "persist": "15m",
+                    "register": "0 if @product_identifier == 3203 else @ind",
+                    "format": "virtual",
+                    "unit_symbol": "kVArh",
+                    "name": "kvarh_ind_index"
+                },
+                {
+                    "scale": 0.001,
+                    "persist": "never",
+                    "register": 3224,
+                    "format": "int64",
+                    "unit_symbol": "kVArh",
+                    "name": "cap"
+                },
+                {
+                    "scale": 1,
+                    "persist": "15m",
+                    "register": "0 if @product_identifier == 3203 else @cap",
+                    "format": "virtual",
+                    "unit_symbol": "kVArh",
+                    "name": "kvarh_cap_index"
+                }
+            ],
+            "function": 3,
+            "register_count": 24
+        },
+        {
+            "name": "Common",
+            "start_register": 3000,
+            "maps": [
+                {
+                    "register": 3000,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_i1"
+                },
+                {
+                    "register": 3002,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_i2"
+                },
+                {
+                    "register": 3004,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_i3"
+                },
+                {
+                    "register": 3020,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_v12"
+                },
+                {
+                    "register": 3022,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_v23"
+                },
+                {
+                    "register": 3024,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_v31"
+                },
+                {
+                    "register": 3028,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_v1"
+                },
+                {
+                    "register": 3030,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_v2"
+                },
+                {
+                    "register": 3032,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_v3"
+                },
+                {
+                    "register": 3054,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_w1"
+                },
+                {
+                    "register": 3056,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_w2"
+                },
+                {
+                    "register": 3058,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_w3"
+                },
+                {
+                    "register": 3060,
+                    "format": "float32",
+                    "persist": "never",
+                    "name": "pm_w"
+                }
+            ],
+            "function": 3,
+            "register_count": 62
+        }
+    ],
+    "attributes": {
+        "category": "SUB",
+        "modelo": "PM325X",
+        "fabricante": "Schneider"
+    },
+    "name": "PM_325X"
+}
