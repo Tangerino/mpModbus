@@ -15,21 +15,13 @@ env:
   # Bumping it also invalidates the build cache below.
   MICROPYTHON_VERSION: v1.22.0
 
-  # GitHub Actions is deprecating Node.js 20 in June 2026. The actions we
-  # use (checkout, setup-python, cache) currently ship a Node 20 binary;
-  # this env var forces them onto Node 24 *now*, killing the deprecation
-  # warning and surfacing any forward-compat surprise early. Once the
-  # actions release Node 24-native major versions we can drop this.
-  # https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-
 jobs:
   lint:
     name: Lint (ruff)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: Install dev dependencies
@@ -47,8 +39,8 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run hermetic test suite
@@ -64,7 +56,7 @@ jobs:
     name: Tests on MicroPython
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Install build dependencies
         run: |
@@ -73,7 +65,7 @@ jobs:
 
       - name: Cache MicroPython build
         id: cache-mp
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           # The whole micropython tree -- submodules + built binary. Keyed
           # on the version env var, so bumping it busts the cache.
