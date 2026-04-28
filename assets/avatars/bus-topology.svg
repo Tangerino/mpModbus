@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="mpModbus avatar: bus topology">
+  <title>mpModbus — bus topology</title>
+  <rect width="256" height="256" rx="48" fill="#0f172a"/>
+  <!--
+    Literal Modbus topology: a single bus (horizontal line), four devices
+    branching off it. Reads at every size: even at 16px the bus + device
+    silhouette is still recognisable.
+  -->
+  <g stroke="#38bdf8" stroke-width="6" stroke-linecap="round" fill="none">
+    <line x1="32" y1="160" x2="224" y2="160"/>
+    <line x1="64"  y1="160" x2="64"  y2="96"/>
+    <line x1="112" y1="160" x2="112" y2="96"/>
+    <line x1="160" y1="160" x2="160" y2="96"/>
+    <line x1="208" y1="160" x2="208" y2="96"/>
+  </g>
+  <g fill="#38bdf8">
+    <circle cx="64"  cy="84" r="14"/>
+    <circle cx="112" cy="84" r="14"/>
+    <circle cx="160" cy="84" r="14"/>
+    <circle cx="208" cy="84" r="14"/>
+  </g>
+  <!-- Bus origin marker (the controller / "mp" side). -->
+  <rect x="14" y="146" width="28" height="28" rx="6" fill="#f59e0b"/>
+</svg>

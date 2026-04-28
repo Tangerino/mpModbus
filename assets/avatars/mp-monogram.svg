@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="mpModbus avatar: mp monogram">
+  <title>mpModbus — mp monogram</title>
+  <rect width="256" height="256" rx="48" fill="#0f172a"/>
+  <!--
+    Typographic identity. "mp" in a heavy geometric sans, with a Modbus
+    bus underline (line + four device dots) so the avatar still reads as
+    "this is a Modbus thing" without anyone needing to know what mp means.
+    The monogram is built from primitives so it renders identically on
+    every browser without depending on a specific font being available.
+  -->
+  <g fill="#38bdf8">
+    <!-- m: three vertical bars connected by a top crossbar -->
+    <rect x="44"  y="76" width="16" height="80" rx="2"/>
+    <rect x="84"  y="76" width="16" height="80" rx="2"/>
+    <rect x="44"  y="76" width="56" height="16" rx="2"/>
+    <!-- middle stroke for "m" -->
+    <rect x="64"  y="76" width="16" height="80" rx="2"/>
+    <!-- p: vertical bar + counter (a square frame on top) -->
+    <rect x="124" y="76"  width="16" height="100" rx="2"/>
+    <rect x="124" y="76"  width="56" height="16"  rx="2"/>
+    <rect x="164" y="76"  width="16" height="48"  rx="2"/>
+    <rect x="124" y="108" width="56" height="16"  rx="2"/>
+  </g>
+  <!-- Modbus bus underline + four device dots. -->
+  <g stroke="#38bdf8" stroke-width="4" stroke-linecap="round">
+    <line x1="44" y1="196" x2="212" y2="196"/>
+  </g>
+  <g fill="#f59e0b">
+    <circle cx="68"  cy="196" r="6"/>
+    <circle cx="112" cy="196" r="6"/>
+    <circle cx="156" cy="196" r="6"/>
+    <circle cx="200" cy="196" r="6"/>
+  </g>
+</svg>
