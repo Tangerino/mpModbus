@@ -15,6 +15,14 @@ env:
   # Bumping it also invalidates the build cache below.
   MICROPYTHON_VERSION: v1.22.0
 
+  # GitHub Actions is deprecating Node.js 20 in June 2026. The actions we
+  # use (checkout, setup-python, cache) currently ship a Node 20 binary;
+  # this env var forces them onto Node 24 *now*, killing the deprecation
+  # warning and surfacing any forward-compat surprise early. Once the
+  # actions release Node 24-native major versions we can drop this.
+  # https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
 jobs:
   lint:
     name: Lint (ruff)
