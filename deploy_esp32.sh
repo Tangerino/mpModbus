@@ -295,6 +295,8 @@ KNOWN = {
     "WIFI_SSID", "WIFI_PASSWORD",
     # NTP / clock
     "SYNC_NTP", "NTP_HOST",
+    # Sample-program verbosity (main.py)
+    "SHOW_READINGS", "SHOW_PERSIST", "SHOW_EVENTS", "SHOW_ERRORS", "SHOW_STATS",
 }
 
 # Closest-match suggestion. ASCII-only Levenshtein -- good enough to catch

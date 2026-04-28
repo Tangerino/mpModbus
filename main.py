@@ -43,6 +43,35 @@ TOPOLOGY_CPYTHON = "config/topologies/topology_mac.json"
 
 
 # ---------------------------------------------------------------------------
+# SHOW_* verbosity flags loaded from secrets.py
+# ---------------------------------------------------------------------------
+#
+# Each flag is read with ``getattr(secrets, NAME, True)`` so missing fields
+# (or no ``secrets.py`` at all) preserve the historical "everything on"
+# behaviour. Set a flag to ``False`` in ``secrets.py`` to silence the
+# corresponding console output -- the underlying library pipeline keeps
+# running (accumulators, state tracking, etc.), only the printer is gated.
+#
+#   SHOW_READINGS -- per-frame "READ" block with decoded values
+#   SHOW_PERSIST  -- per-frame "PERSIST" table of filtered entries
+#   SHOW_EVENTS   -- "STATE" lines on device OFFLINE/ONLINE transitions
+#   SHOW_ERRORS   -- "ERR" lines for bus + per-device failures
+#   SHOW_STATS    -- the buses/devices/frames summary printed on shutdown
+def _load_show_flags() -> dict:
+    try:
+        import secrets as _s
+    except ImportError:
+        _s = None
+    flags = {}
+    for name in ("READINGS", "PERSIST", "EVENTS", "ERRORS", "STATS"):
+        flags[name] = bool(getattr(_s, "SHOW_" + name, True)) if _s is not None else True
+    return flags
+
+
+SHOW = _load_show_flags()
+
+
+# ---------------------------------------------------------------------------
 # Print callbacks (identical on both platforms)
 # ---------------------------------------------------------------------------
 
@@ -71,6 +100,8 @@ _COL_TS, _COL_NAME, _COL_VALUE, _COL_UNIT = 8, 22, 14, 5
 
 
 def on_reading(device, frame, values: dict) -> None:
+    if not SHOW["READINGS"]:
+        return
     print("[{}] READ    {}  {}".format(_now(), device.name, frame.name))
     keys = list(values.keys())
     keys.sort()
@@ -93,6 +124,8 @@ def on_persist(device, frame, entries: list, ts: float) -> None:
     recent wall-clock boundary (07:03:00, not the actual read time
     07:03:14), so the per-row column is storage-grade.
     """
+    if not SHOW["PERSIST"]:
+        return
     n = len(entries)
     # Use the cycle's ``ts`` for the header so the line groups with the
     # per-entry ``emit_ts`` rows below it (they were all decided in the
@@ -138,6 +171,8 @@ def on_persist(device, frame, entries: list, ts: float) -> None:
 
 
 def on_state_change(device, old: int, new: int) -> None:
+    if not SHOW["EVENTS"]:
+        return
     print(
         "[{}] STATE   {}  {} -> {}".format(
             _now(),
@@ -156,6 +191,8 @@ def on_error(device, frame, exc) -> None:
     device errors (poll timeouts, CRC, decode) flow through the same
     path; on a misbehaving meter you'll see one ERR per failed cycle,
     which is informative enough to debug without flooding the console."""
+    if not SHOW["ERRORS"]:
+        return
     who = device.name if device is not None else "<bus>"
     what = frame.name if frame is not None else "-"
     print(
@@ -294,9 +331,11 @@ def run() -> None:
         setup_network_micropython()
 
     topo = TOPOLOGY_MICROPYTHON if IS_MICROPYTHON else TOPOLOGY_CPYTHON
+    active = " ".join(k.lower() for k in ("READINGS", "PERSIST", "EVENTS", "ERRORS", "STATS") if SHOW[k])
     print()
     print("=" * 60)
     print("mpModbus sample -- topology:", topo)
+    print("show:", active or "(silent)")
     print("=" * 60)
 
     ctx = mpModbus(
@@ -313,7 +352,8 @@ def run() -> None:
     try:
         ctx.run()
     finally:
-        _print_summary(ctx)
+        if SHOW["STATS"]:
+            _print_summary(ctx)
 
 
 if __name__ == "__main__":

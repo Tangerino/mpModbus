@@ -29,6 +29,19 @@ SYNC_NTP = True
 # ``ntptime`` uses by default (usually ``pool.ntp.org``).
 NTP_HOST = None  # e.g. "a.ntp.br"
 
+# --- Sample-program verbosity ----------------------------------------------
+#
+# Each flag gates one printer in ``main.py``. Defaults to True (current
+# behaviour) when the field is missing; set False to silence that output
+# without disabling the underlying library work (accumulators, state
+# tracking, etc. keep running -- only the console line is suppressed).
+#
+# SHOW_READINGS = True   # per-frame "READ" block with decoded values
+# SHOW_PERSIST  = True   # per-frame "PERSIST" table of filtered entries
+# SHOW_EVENTS   = True   # "STATE" lines on device OFFLINE/ONLINE transitions
+# SHOW_ERRORS   = True   # "ERR" lines for bus + per-device failures
+# SHOW_STATS    = True   # buses/devices/frames summary printed on shutdown
+
 # --- Topology choice -------------------------------------------------------
 #
 # The sample ``main.py`` picks the topology automatically based on
