@@ -41,7 +41,10 @@ Inspect the manual, check one or two registers with `main.py --dump-hex`, decide
 
 - `3` READ_HOLDING_REGISTERS — the usual choice for measurements / config
 - `4` READ_INPUT_REGISTERS — read-only sensor inputs
-- `1` / `2` (coils, discrete inputs) — not yet handled by the Collector's frame reader; use `ModbusClient.read_coils` directly
+- `1` READ_COILS — single-bit outputs (e.g. relay state)
+- `2` READ_DISCRETE_INPUTS — single-bit inputs (e.g. button / contact state)
+
+For FC 1 / 2, `register_count` is the **bit count** and each bit is decoded into one map. Use `format: uint16` (or `format: bool`) on each map — bits arrive as `0` / `1` ints so the standard decoders work unchanged. See `config/drivers/WAVESHARE-RELAY.json` and `config/drivers/WAVESHARE-8I-8O.json` for shipped examples.
 
 Different frames can use different function codes.
 

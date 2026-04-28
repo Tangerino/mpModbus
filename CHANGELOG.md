@@ -10,6 +10,24 @@ Breaking changes will be called out in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Collector now dispatches FC 1 (READ_COILS) and FC 2 (READ_DISCRETE_INPUTS) for
+  frame reads. Bits are surfaced as `0` / `1` ints so existing `format: uint16`
+  bit maps decode without a special path. Was the bug behind shipped Waveshare
+  driver configs raising `NotImplementedError: frame function 2 not supported`
+  mid-poll.
+
+### Changed
+
+- `docs/driver_authoring.md` — frame function-code reference updated to cover
+  FC 1 / 2 (was previously documented as "not yet handled by the Collector").
+
+### Fixed
+
+- Removed proprietary identifiers (`coiote`, `CPFL`, `raspi`) from two shipped
+  driver `remark` fields. The field is documentation-only; no runtime change.
+
 ## [V0.1.0] - 2026-04-27
 
 Initial public release.
