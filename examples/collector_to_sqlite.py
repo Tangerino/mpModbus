@@ -1,26 +1,29 @@
 """Topology collector -> SQLite.
 
-Loads the project topology, runs the Collector, and writes every ``on_persist``
-event to a SQLite table. Shows the recommended pattern for wiring the
-storage-grade feed to a real database.
+Loads the project topology, runs the high-level :class:`mpModbus`
+controller, and bulk-writes every persist batch to a SQLite table. This
+is the recommended pattern for wiring the storage-grade feed to a real
+database -- one ``executemany`` per frame, not one ``execute`` per
+point.
 
-Usage:
+Usage::
+
     python examples/collector_to_sqlite.py [--db readings.db] [--duration 300]
 
-The table schema is intentionally minimal:
+Schema (intentionally minimal)::
 
     CREATE TABLE readings (
         ts     REAL,        -- Unix timestamp (snapped for periodic policies)
         device TEXT,
         frame  TEXT,
         point  TEXT,
-        value  TEXT,        -- stringified so ints/floats/strings all fit
+        value  TEXT,        -- stringified so ints / floats / strings all fit
         reason TEXT,
         unit   TEXT
     );
 
 Replace SQLite with whatever you like -- InfluxDB, Postgres, MQTT publisher,
-etc. The seam is the one-line ``on_persist`` callback.
+etc. The seam is the one-function ``on_persist`` callback.
 """
 
 import argparse
@@ -34,13 +37,7 @@ _REPO_ROOT = os.path.dirname(_HERE)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-from mpmodbus import (  # noqa: E402
-    Collector,
-    TCPTransport,
-    comm_state_name,
-    load_drivers_for_topology,
-    load_topology_file,
-)
+from mpmodbus import comm_state_name, mpModbus  # noqa: E402
 
 DEFAULT_PROJECT = os.path.join(_REPO_ROOT, "config")
 DEFAULT_TOPOLOGY = os.path.join(DEFAULT_PROJECT, "topologies", "topology.json")
@@ -63,14 +60,36 @@ CREATE INDEX IF NOT EXISTS readings_point_ts  ON readings(point, ts);
 
 
 def make_on_persist(db):
-    def on_persist(device, frame, map_, value, ts, reason):
-        # Keep the callback small -- the library expects it to return quickly.
-        # For high-throughput scenarios, buffer in memory and flush in batches
-        # rather than committing per row as we do here.
-        db.execute(
+    """Return an ``on_persist`` callback that bulk-inserts the cycle's
+    keepers into SQLite.
+
+    The library calls ``on_persist(device, frame, entries, ts)`` ONCE per
+    frame, after every map has been evaluated. ``entries`` is a list of
+    ``(map, value, emit_ts, reason)`` tuples for every map that fired
+    this cycle (one or more). One ``executemany`` per call ⇒ one DB
+    round-trip per frame, regardless of how many points the frame holds.
+    For a 23-point frame that's a 23× win over the per-point shape.
+    """
+
+    def on_persist(device, frame, entries, _ts):
+        # ``_ts`` (cycle timestamp) is unused here -- each row carries its own
+        # ``emit_ts`` from the entries tuple, which is what we actually store.
+        rows = [
+            (
+                emit_ts,
+                device.name,
+                frame.name,
+                m.name,
+                str(value),
+                reason,
+                m.unit_symbol or "",
+            )
+            for (m, value, emit_ts, reason) in entries
+        ]
+        db.executemany(
             "INSERT INTO readings (ts, device, frame, point, value, reason, unit)"
             " VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (ts, device.name, frame.name, map_.name, str(value), reason, map_.unit_symbol or ""),
+            rows,
         )
         db.commit()
 
@@ -87,35 +106,22 @@ def on_state_change(device, old, new):
     print("STATE {} {} -> {}".format(device.name, comm_state_name(old), comm_state_name(new)))
 
 
-def parse_bus_url(url, default_port=502):
-    scheme, _, rest = url.partition("://")
-    hostport, _, _ = rest.partition("/")
-    if ":" in hostport:
-        host, _, port = hostport.partition(":")
-        return scheme, host, int(port)
-    return scheme, hostport, default_port
-
-
-def make_transport_factory():
-    def factory(url):
-        scheme, host, port = parse_bus_url(url)
-        if scheme != "modbus_tcp":
-            raise ValueError("this example only handles modbus_tcp://")
-        return TCPTransport(host, port=port, response_timeout_ms=3000)
-
-    return factory
-
-
-async def run(topology, drivers, db, duration_s):
-    collector = Collector(
-        topology=topology,
-        transport_factory=make_transport_factory(),
-        driver_registry=drivers,
+async def run(topology_path, drivers_dir, db, duration_s):
+    ctx = mpModbus(
+        topology_path,
+        drivers_dir=drivers_dir,
         on_persist=make_on_persist(db),
         on_error=on_error,
         on_state_change=on_state_change,
     )
-    await collector.start()
+    loaded, failed, unresolved = ctx.load_summary()
+    for path, exc in failed:
+        print("driver load failed: {}: {}".format(path, exc))
+    if unresolved:
+        print("no driver for types: {}".format(", ".join(unresolved)))
+    print("loaded {} driver(s)".format(len(loaded)))
+
+    await ctx.start()
     try:
         if duration_s > 0:
             await asyncio.sleep(duration_s)
@@ -123,7 +129,7 @@ async def run(topology, drivers, db, duration_s):
             while True:
                 await asyncio.sleep(3600)
     finally:
-        await collector.stop()
+        await ctx.stop()
 
 
 def main():
@@ -137,23 +143,16 @@ def main():
     topology_path = args.topology or os.path.join(args.project, "topologies", "topology.json")
     drivers_dir = os.path.join(args.project, "drivers")
 
-    topology = load_topology_file(topology_path)
-    drivers, _, failed, unresolved = load_drivers_for_topology(drivers_dir, topology)
-    for path, exc in failed:
-        print("driver load failed: {}: {}".format(path, exc))
-    if unresolved:
-        print("no driver for types: {}".format(", ".join(unresolved)))
-
     db = sqlite3.connect(args.db)
     db.executescript(SCHEMA)
     print("writing to {}".format(args.db))
 
     try:
-        asyncio.run(run(topology, drivers, db, args.duration))
+        asyncio.run(run(topology_path, drivers_dir, db, args.duration))
     except KeyboardInterrupt:
         print("\ninterrupted")
     finally:
-        # A small summary pulled back out of SQLite to show what got written.
+        # Small summary pulled back out of SQLite to show what got written.
         row = db.execute("SELECT COUNT(*), MIN(ts), MAX(ts) FROM readings").fetchone()
         n, tmin, tmax = row
         print("{} rows written; first ts={} last ts={}".format(n, tmin, tmax))

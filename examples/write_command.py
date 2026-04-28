@@ -1,14 +1,16 @@
 """Submit a write to a running Collector.
 
-This example starts the Collector in one task, waits for a device to come
-online, submits a ``write_single_register`` via ``collector.submit_write``,
+Starts the high-level :class:`mpModbus` controller, waits for the target
+device to come online, submits a single ``write_single_register`` (FC 6),
 prints the result, and shuts down.
 
-Usage:
-    python examples/write_command.py [--device NAME] [--register N] [--value V]
+Usage::
 
-The device name must exist in the project topology. Register and value are
-both integers.
+    python examples/write_command.py --device NAME --register N --value V
+
+The device name must exist in the project topology. ``--register`` is the
+wire address (the value the Collector actually puts on the wire); ``--value``
+is a 16-bit int.
 """
 
 import argparse
@@ -21,41 +23,15 @@ _REPO_ROOT = os.path.dirname(_HERE)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-from mpmodbus import (  # noqa: E402
-    Collector,
-    TCPTransport,
-    comm_state_name,
-    load_drivers_for_topology,
-    load_topology_file,
-)
+from mpmodbus import comm_state_name, mpModbus  # noqa: E402
 
 DEFAULT_PROJECT = os.path.join(_REPO_ROOT, "config")
 
 
-def make_transport_factory():
-    def factory(url):
-        scheme, _, rest = url.partition("://")
-        hostport, _, _ = rest.partition("/")
-        if ":" in hostport:
-            host, _, port = hostport.partition(":")
-            return TCPTransport(host, port=int(port), response_timeout_ms=3000)
-        return TCPTransport(hostport, port=502, response_timeout_ms=3000)
-
-    return factory
-
-
-def find_device(topology, name):
-    for bus in topology.buses:
-        for device in bus.devices:
-            if device.name == name:
-                return device
-    return None
-
-
-async def wait_for_online(collector, device, timeout_s=10.0):
-    """Poll the metrics dict until the device reports ONLINE."""
+async def wait_for_online(ctx, device_name, timeout_s=15.0):
+    """Poll ``ctx.stats()`` until the device reports a successful read."""
     for _ in range(int(timeout_s * 10)):
-        dev = collector.metrics()["devices"].get(device.name)
+        dev = ctx.stats()["devices"].get(device_name)
         if dev and dev["successes"] > 0:
             return True
         await asyncio.sleep(0.1)
@@ -63,52 +39,57 @@ async def wait_for_online(collector, device, timeout_s=10.0):
 
 
 async def main(args):
-    topology = load_topology_file(
-        args.topology or os.path.join(args.project, "topologies", "topology.json")
-    )
+    topology_path = args.topology or os.path.join(args.project, "topologies", "topology.json")
     drivers_dir = os.path.join(args.project, "drivers")
-    drivers, _, failed, unresolved = load_drivers_for_topology(drivers_dir, topology)
+
+    ctx = mpModbus(
+        topology_path,
+        drivers_dir=drivers_dir,
+        on_state_change=lambda d, old, new: print(
+            "STATE {} {} -> {}".format(d.name, comm_state_name(old), comm_state_name(new))
+        ),
+        on_error=lambda d, _f, e: print(
+            "ERR  {}  {}: {}".format(d.name if d is not None else "<bus>", type(e).__name__, e)
+        ),
+    )
+    loaded, failed, unresolved = ctx.load_summary()
     for path, exc in failed:
         print("driver load failed: {}: {}".format(path, exc))
     if unresolved:
         print("no driver for types: {}".format(", ".join(unresolved)))
 
-    device = find_device(topology, args.device)
-    if device is None:
+    # ``ctx.device(name)`` raises KeyError if the name isn't in the topology;
+    # surface that as a clean exit with a useful message.
+    try:
+        ctx.device(args.device)
+    except KeyError:
         print("device {!r} not found in topology".format(args.device))
         sys.exit(1)
 
-    collector = Collector(
-        topology=topology,
-        transport_factory=make_transport_factory(),
-        driver_registry=drivers,
-        on_state_change=lambda d, old, new: print(
-            "STATE {} {} -> {}".format(d.name, comm_state_name(old), comm_state_name(new))
-        ),
-    )
-
-    await collector.start()
+    await ctx.start()
     try:
-        print("waiting for {} to come online...".format(device.name))
-        if not await wait_for_online(collector, device, timeout_s=15.0):
+        print("waiting for {} to come online...".format(args.device))
+        if not await wait_for_online(ctx, args.device, timeout_s=15.0):
             print("device did not come online in time")
             return
 
-        print("submitting write_single_register: reg={} value={}".format(args.register, args.value))
-        future = collector.submit_write(
-            device,
-            function_code=6,
-            register=args.register,
-            value=args.value,
-            timeout_ms=3000,
+        print(
+            "write_register: device={} reg={} value={}".format(
+                args.device, args.register, args.value
+            )
         )
         try:
-            result = await asyncio.wait_for(future, timeout=10.0)
-            print("write result: {}".format(result))
+            ok = await ctx.write_register(
+                args.device,
+                args.register,
+                args.value,
+                timeout_ms=3000,
+            )
+            print("write result: {}".format("OK" if ok else "REJECTED"))
         except Exception as exc:
             print("write failed: {}: {}".format(type(exc).__name__, exc))
     finally:
-        await collector.stop()
+        await ctx.stop()
 
 
 if __name__ == "__main__":
