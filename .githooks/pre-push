@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Pre-push hook: run the same three checks CI runs, before the push leaves
+# this machine. Catches the common "lint / format / test was clean once but
+# isn't now" bite without waiting for CI to go red.
+#
+# To enable in your clone (one-time):
+#
+#     git config core.hooksPath .githooks
+#
+# To bypass for an emergency push:
+#
+#     git push --no-verify
+#
+# Skip philosophy: don't. If a check is failing, fix it -- or split the push.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+# Skip on a delete (no commits to validate).
+while read -r _local_ref _local_sha _remote_ref remote_sha; do
+    if [[ "$remote_sha" == "0000000000000000000000000000000000000000" ]]; then
+        # New branch -- run the checks.
+        :
+    fi
+done
+
+echo "[pre-push] ruff check ."
+ruff check .
+
+echo "[pre-push] ruff format --check ."
+ruff format --check .
+
+echo "[pre-push] python run_tests.py"
+python run_tests.py >/dev/null
+
+echo "[pre-push] all green -- pushing"

@@ -27,12 +27,23 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e .[dev]
 
 ruff check .
+ruff format --check .
 python run_tests.py
 ```
 
-Both must pass. CI runs the same two commands plus the test suite under
-MicroPython 1.22 (built from source, cached) -- see
+All three must pass. CI runs the same three commands plus the test suite
+under MicroPython 1.22 (built from source, cached) -- see
 `.github/workflows/ci.yml`.
+
+To have those three checks run automatically on every `git push`, enable
+the repo's pre-push hook (one-time, per clone):
+
+```sh
+git config core.hooksPath .githooks
+```
+
+The hook lives in `.githooks/pre-push` (tracked in the repo). Bypass with
+`git push --no-verify` if you ever need to.
 
 To run the suite under MicroPython locally (recommended for any change
 that touches `mpmodbus/`), build the unix port once:
