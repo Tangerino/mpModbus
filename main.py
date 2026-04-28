@@ -187,9 +187,11 @@ def on_raw_registers(device, frame, registers) -> None:
     if not SHOW["RAW_REGISTERS"]:
         return
     n = len(registers)
-    print("[{}] RAW     {}  {}  ({} reg{})".format(
-        _now(), device.name, frame.name, n, "" if n == 1 else "s"
-    ))
+    print(
+        "[{}] RAW     {}  {}  ({} reg{})".format(
+            _now(), device.name, frame.name, n, "" if n == 1 else "s"
+        )
+    )
     # 8 regs per row, hex words. Offset column is the index within the
     # frame (not the wire address) -- the frame name + offset is enough
     # to map back to the driver JSON without forcing the printer to know

@@ -242,9 +242,7 @@ def _make_rtu_cpython(body: str, query: dict):
         # No ``from exc`` -- the message is already self-explanatory and
         # MicroPython warns on PEP 3134 chaining (this function is CPython-
         # only but the policy is consistent across the codebase).
-        raise RuntimeError(
-            "modbus_rtu:// on CPython requires pyserial -- `pip install pyserial`"
-        )
+        raise RuntimeError("modbus_rtu:// on CPython requires pyserial -- `pip install pyserial`")
 
     port = body
     if not port:
