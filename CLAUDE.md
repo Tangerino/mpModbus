@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+This file is the project's deep architectural handbook. The framing is in second person because it's also what Claude Code reads when working on this repo, but the content is meant for any contributor — human or otherwise.
+
 ## What this project is
 
 `mpmodbus` is a Modbus library with "super powers" — first-class support for **topologies**, **drivers**, and **dynamic behavior on data collections** (not just the bare Modbus wire protocol). It is being extracted from a larger in-house project so it can be reused there and eventually open-sourced as a standalone library.
