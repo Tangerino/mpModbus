@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # ``workflow_dispatch`` adds a "Run workflow" button at
+  # https://github.com/Tangerino/mpModbus/actions/workflows/ci.yml so
+  # you can re-run on any branch without needing a fresh commit.
+  workflow_dispatch:
 
 env:
   # Pin the MicroPython version we test against. Bump this to upgrade.
