@@ -57,7 +57,11 @@ The bus URL inside the topology is the single source of truth for connection det
 
 ## Status
 
-Early but real. The wire protocol, transports, client, driver model, topology, collector, and high-level controller are implemented and covered by a hermetic test suite that runs unchanged on CPython and MicroPython. Validated against an ION-7650-V2 power meter over RTU on real ESP32 hardware.
+Pre-1.0 but production-tested. The full standard Modbus function set (FC 1/2/3/4 reads, FC 5/6/15/16 writes), TCP and RTU transports, the async client, declarative driver model, topology, Collector, and high-level `mpModbus` controller are all implemented and covered by 298 hermetic tests that run identically on CPython and MicroPython. CI exercises the full matrix on every push: CPython 3.11 / 3.12 / 3.13 plus a from-source MicroPython 1.22 unix-port build.
+
+Hardware-validated on real ESP32: an ION-7650-V2 power meter over both RTU and TCP, and a Waveshare 8I-8O digital-I/O module over RTU. Eighteen example driver JSONs ship in [`config/drivers/`](config/drivers/) — ION, Schneider PM / IEM, Sungrow, Powerlogic, Waveshare — as starting points for related meters.
+
+While the version is `0.x` the public API may still change between minor versions; breaking changes are called out in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Documentation
 
