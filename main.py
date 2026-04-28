@@ -52,19 +52,28 @@ TOPOLOGY_CPYTHON = "config/topologies/topology_mac.json"
 # corresponding console output -- the underlying library pipeline keeps
 # running (accumulators, state tracking, etc.), only the printer is gated.
 #
-#   SHOW_READINGS -- per-frame "READ" block with decoded values
-#   SHOW_PERSIST  -- per-frame "PERSIST" table of filtered entries
-#   SHOW_EVENTS   -- "STATE" lines on device OFFLINE/ONLINE transitions
-#   SHOW_ERRORS   -- "ERR" lines for bus + per-device failures
-#   SHOW_STATS    -- the buses/devices/frames summary printed on shutdown
+#   SHOW_READINGS      -- per-frame "READ" block with decoded values
+#   SHOW_PERSIST       -- per-frame "PERSIST" table of filtered entries
+#   SHOW_EVENTS        -- "STATE" lines on device OFFLINE/ONLINE transitions
+#   SHOW_ERRORS        -- "ERR" lines for bus + per-device failures
+#   SHOW_STATS         -- the buses/devices/frames summary printed on shutdown
+#   SHOW_RAW_REGISTERS -- pre-decode hex dump of every frame read (debug aid)
+_SHOW_NAMES = ("READINGS", "PERSIST", "EVENTS", "ERRORS", "STATS", "RAW_REGISTERS")
+
+
 def _load_show_flags() -> dict:
     try:
         import secrets as _s
     except ImportError:
         _s = None
+    # SHOW_RAW_REGISTERS defaults False -- this is a verbose debug aid that
+    # can drown the console on a 40-register frame, so opt-in only. The rest
+    # default True to preserve the historical "everything on" behaviour.
+    defaults = {"RAW_REGISTERS": False}
     flags = {}
-    for name in ("READINGS", "PERSIST", "EVENTS", "ERRORS", "STATS"):
-        flags[name] = bool(getattr(_s, "SHOW_" + name, True)) if _s is not None else True
+    for name in _SHOW_NAMES:
+        default = defaults.get(name, True)
+        flags[name] = bool(getattr(_s, "SHOW_" + name, default)) if _s is not None else default
     return flags
 
 
@@ -168,6 +177,27 @@ def on_persist(device, frame, entries: list, ts: float) -> None:
                 reason,
             )
         )
+
+
+def on_raw_registers(device, frame, registers) -> None:
+    """Pre-decode hex dump. Fires once per successful frame read, BEFORE
+    the driver maps each register to a typed value -- handy for
+    debugging a vendor manual mismatch (wrong word order, off-by-one
+    register, etc.) without changing the topology."""
+    if not SHOW["RAW_REGISTERS"]:
+        return
+    n = len(registers)
+    print("[{}] RAW     {}  {}  ({} reg{})".format(
+        _now(), device.name, frame.name, n, "" if n == 1 else "s"
+    ))
+    # 8 regs per row, hex words. Offset column is the index within the
+    # frame (not the wire address) -- the frame name + offset is enough
+    # to map back to the driver JSON without forcing the printer to know
+    # about driver.offset.
+    for i in range(0, n, 8):
+        chunk = registers[i : i + 8]
+        words = " ".join("{:04x}".format(w & 0xFFFF) for w in chunk)
+        print("    {:04x}: {}".format(i, words))
 
 
 def on_state_change(device, old: int, new: int) -> None:
@@ -331,7 +361,7 @@ def run() -> None:
         setup_network_micropython()
 
     topo = TOPOLOGY_MICROPYTHON if IS_MICROPYTHON else TOPOLOGY_CPYTHON
-    active = " ".join(k.lower() for k in ("READINGS", "PERSIST", "EVENTS", "ERRORS", "STATS") if SHOW[k])
+    active = " ".join(k.lower() for k in _SHOW_NAMES if SHOW[k])
     print()
     print("=" * 60)
     print("mpModbus sample -- topology:", topo)
@@ -344,6 +374,7 @@ def run() -> None:
         on_persist=on_persist,
         on_state_change=on_state_change,
         on_error=on_error,
+        on_raw_registers=on_raw_registers,
     )
     # Blocks until Ctrl-C; the controller's bounded shutdown takes care
     # of closing transports cleanly. Once it returns we print a summary

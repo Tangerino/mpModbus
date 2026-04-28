@@ -36,11 +36,12 @@ NTP_HOST = None  # e.g. "a.ntp.br"
 # without disabling the underlying library work (accumulators, state
 # tracking, etc. keep running -- only the console line is suppressed).
 #
-# SHOW_READINGS = True   # per-frame "READ" block with decoded values
-# SHOW_PERSIST  = True   # per-frame "PERSIST" table of filtered entries
-# SHOW_EVENTS   = True   # "STATE" lines on device OFFLINE/ONLINE transitions
-# SHOW_ERRORS   = True   # "ERR" lines for bus + per-device failures
-# SHOW_STATS    = True   # buses/devices/frames summary printed on shutdown
+# SHOW_READINGS      = True    # per-frame "READ" block with decoded values
+# SHOW_PERSIST       = True    # per-frame "PERSIST" table of filtered entries
+# SHOW_EVENTS        = True    # "STATE" lines on device OFFLINE/ONLINE transitions
+# SHOW_ERRORS        = True    # "ERR" lines for bus + per-device failures
+# SHOW_STATS         = True    # buses/devices/frames summary printed on shutdown
+# SHOW_RAW_REGISTERS = False   # pre-decode hex dump of every frame read (verbose)
 
 # --- Topology choice -------------------------------------------------------
 #
