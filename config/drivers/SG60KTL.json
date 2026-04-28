@@ -56,7 +56,7 @@
         {
             "name": "Clock",
             "disabled": "True",
-            "remark": "coiote does not need it and raspi will ignore disabilitation",
+            "remark": "frame disabled by default; some collectors ignore the disable flag and poll regardless",
             "function": 3,
             "start_register": 5000,
             "register_count": 40,

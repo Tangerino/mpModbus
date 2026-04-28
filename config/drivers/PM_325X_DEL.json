@@ -186,7 +186,7 @@
           "format": "virtual",
           "register": "@epoch",
           "persist": "15m",
-          "remark": "detect last scan. For CPFL genset. Will be used to determine alarms"
+          "remark": "detect last scan; used to determine alarm conditions"
         },
         {
           "persist": "'15m' if @meter_started >= 2 else 'always'",
