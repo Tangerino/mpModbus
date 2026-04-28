@@ -6,13 +6,40 @@
     "devices": [
       {
         "node": 3,
-        "name": "ION-rtu-esp32",
+        "name": "ION-rtu-mac",
         "type": "ION-7650-V2",
         "enabled": true,
-        "polling_interval": 5,
-        "timeout": 3,
-        "retries": 0,
-        "pause_after_error": 0
+        "polling_interval": 0,
+        "timeout": 3.0,
+        "retries": 2,
+        "pause_after_error": 5.0
+      },
+      {
+        "pause": 0,
+        "name": "Waveshare Relay",
+        "pause_after_error": 5,
+        "polling_interval": 0,
+        "enabled": true,
+        "node": 9,
+        "token": 3,
+        "type": "WAVESHARE-8I-8O"
+      }
+    ]
+  },
+  {
+    "name": "modbus_tcp://192.168.0.200?connect_timeout_ms=2000",
+    "enabled": true,
+    "pause_after_error": 10.0,
+    "devices": [
+      {
+        "node": 3,
+        "name": "ION-tcp-mac",
+        "type": "ION-7650-V2",
+        "enabled": true,
+        "polling_interval": 0,
+        "timeout": 3.0,
+        "retries": 2,
+        "pause_after_error": 5.0
       }
     ]
   }
