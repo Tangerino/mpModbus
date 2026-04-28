@@ -102,6 +102,12 @@ ignore = [
     # rewrite assumes CPython 3.11's alias of the two, which MicroPython
     # doesn't have. We need the ``asyncio.`` form for portability.
     "UP041",
+    # B904 demands ``raise X from err`` inside ``except`` blocks. PEP 3134
+    # exception chaining triggers MicroPython's "exception chaining not
+    # supported" warning at runtime, so we explicitly DON'T chain. The
+    # cause is folded into the message via ``format(exc)`` instead. See
+    # CLAUDE.md "Hard constraints".
+    "B904",
 ]
 
 [tool.ruff.lint.per-file-ignores]

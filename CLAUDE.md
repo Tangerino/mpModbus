@@ -6,11 +6,12 @@ This file is the project's deep architectural handbook. The framing is in second
 
 ## What this project is
 
-`mpmodbus` is a Modbus library with "super powers" — first-class support for **topologies**, **drivers**, and **dynamic behavior on data collections** (not just the bare Modbus wire protocol). It is being extracted from a larger in-house project so it can be reused there and eventually open-sourced as a standalone library.
+`mpmodbus` is a Modbus library with "super powers" — first-class support for **topologies**, **drivers**, and **dynamic behavior on data collections** (not just the bare Modbus wire protocol). 
+
 
 ## Hard constraints (non-negotiable)
 
-- **Dual runtime: CPython and MicroPython.** Every module must import and run under both. `asyncio` is a **required** dependency — the consuming application is asyncio-based and this library must stay compatible (stick to the MicroPython-supported subset: `create_task`, `sleep`, `sleep_ms`, `Event`, `Lock`, `StreamReader`/`StreamWriter`, `gather` via polyfill if needed). Avoid CPython-only stdlib such as `typing` at runtime, `dataclasses`, `logging.config`, `concurrent.futures`, threading primitives, etc. — guard or shim them when unavoidable (e.g. `try/except ImportError`, `sys.implementation.name` checks).
+- **Dual runtime: CPython and MicroPython.** Every module must import and run under both. `asyncio` is a **required** dependency — the consuming application is asyncio-based and this library must stay compatible (stick to the MicroPython-supported subset: `create_task`, `sleep`, `sleep_ms`, `Event`, `Lock`, `StreamReader`/`StreamWriter`, `gather` via polyfill if needed). Avoid CPython-only stdlib such as `typing` at runtime, `dataclasses`, `logging.config`, `concurrent.futures`, threading primitives, etc. — guard or shim them when unavoidable (e.g. `try/except ImportError`, `sys.implementation.name` checks). **Do not use `raise X from Y`** (PEP 3134 exception chaining): MicroPython parses the syntax but emits `Warning: exception chaining not supported` at runtime each time the line fires. If the cause is informative, fold it into the message via `format(exc)`; otherwise just re-raise the new exception unchained.
 - **Do not modify any external prior-art project.** Any code referenced at `~/projetos/` outside this repo is read-only study material. Integration changes happen in those projects, not here.
 - **Reusability first.** Public API must be importable and usable standalone; no hidden dependencies on external paths, config layout, or singletons.
 - **Open-source ready.** No proprietary identifiers, customer names, internal project codenames, or secrets in code, tests, or fixtures.

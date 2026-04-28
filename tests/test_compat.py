@@ -1,5 +1,8 @@
 """Tests for CPython/MicroPython compatibility helpers."""
 
+import os
+import re
+
 from mpmodbus import unix_time
 from mpmodbus._compat import _MP_EPOCH_OFFSET, IS_MICROPYTHON
 from tests._framework import assert_equal, assert_true
@@ -28,3 +31,34 @@ def test_unix_time_returns_unix_seconds_on_this_runtime():
     else:
         # CPython: unix_time == time.time (both are already Unix-epoch).
         assert_true(abs(unix - raw) < 1.0)
+
+
+def test_no_pep3134_exception_chaining_in_library():
+    # MicroPython parses ``raise X from Y`` but emits "exception chaining
+    # not supported" at runtime each time the line fires. Ruff's B904 rule
+    # would normally guard the OPPOSITE direction, so we keep this static
+    # check here. ``mpmodbus/`` MUST be free of ``raise ... from``.
+    here = os.path.dirname(__file__)
+    pkg_root = os.path.join(os.path.dirname(here), "mpmodbus")
+    pattern = re.compile(r"\braise\s+[A-Za-z_]\w*\s*\([^)]*\)\s+from\s+\S")
+    offenders = []
+    # MicroPython's ``os.walk`` is missing on some ports -- iterate by hand.
+    stack = [pkg_root]
+    while stack:
+        d = stack.pop()
+        for name in os.listdir(d):
+            path = d + "/" + name
+            try:
+                # Cheap "is this a directory" probe that works on both ports.
+                os.listdir(path)
+                stack.append(path)
+                continue
+            except OSError:
+                pass
+            if not name.endswith(".py"):
+                continue
+            with open(path) as f:
+                for i, line in enumerate(f, 1):
+                    if pattern.search(line):
+                        offenders.append("{}:{}".format(path, i))
+    assert_equal(offenders, [])

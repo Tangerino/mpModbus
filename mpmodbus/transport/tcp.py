@@ -130,8 +130,10 @@ class TCPTransport(Transport):
                 self._send_receive(slave_addr, pdu),
                 timeout_ms / 1000.0,
             )
-        except asyncio.TimeoutError as exc:
-            raise ModbusTimeoutError("no response from unit {}".format(slave_addr)) from exc
+        except asyncio.TimeoutError:
+            # No ``raise ... from`` -- MicroPython warns on PEP 3134
+            # chaining at runtime ("exception chaining not supported").
+            raise ModbusTimeoutError("no response from unit {}".format(slave_addr))
 
     async def _send_receive(self, slave_addr, pdu):
         self._tid = (self._tid + 1) & 0xFFFF
@@ -144,7 +146,9 @@ class TCPTransport(Transport):
                 if res is not None:
                     await res
         except OSError as e:
-            raise ModbusConnectionError("write failed: {}".format(e)) from e
+            # ``format(e)`` keeps the original errno text; no ``from e`` so
+            # MicroPython doesn't emit "exception chaining not supported".
+            raise ModbusConnectionError("write failed: {}".format(e))
 
         header = await self._read_exactly(C.MBAP_HDR_LENGTH)
         rec_tid, rec_pid, rec_len, rec_uid = struct.unpack(">HHHB", header)
@@ -174,7 +178,8 @@ class TCPTransport(Transport):
             try:
                 chunk = await self._reader.read(n - len(buf))
             except OSError as e:
-                raise ModbusConnectionError("read failed: {}".format(e)) from e
+                # See ``_send_receive`` -- same MicroPython warning avoidance.
+                raise ModbusConnectionError("read failed: {}".format(e))
             if not chunk:
                 raise ModbusConnectionError("connection closed by peer")
             buf.extend(chunk)
