@@ -181,15 +181,14 @@ def _make_rtu_micropython(body: str, query: dict):
     try:
         uart_id = int(uart_id_str)
     except ValueError:
-        # ``from None`` -- the underlying ValueError from ``int()`` is
-        # uninteresting ("invalid literal for int()..."); our message is
-        # more useful so we explicitly suppress the chained traceback.
+        # No ``from None`` -- MicroPython warns on PEP 3134 chaining markers
+        # in either direction. Our re-raised message is self-explanatory.
         raise ValueError(
             "modbus_rtu: expected integer UART id, got '"
             + uart_id_str
             + "'. On MicroPython the URL is modbus_rtu://<uart_id>?..., not a "
             "device path."
-        ) from None
+        )
 
     baud = int(query.get("baud", "9600"))
     bits = int(query.get("bits", "8"))
@@ -239,10 +238,13 @@ def _make_rtu_cpython(body: str, query: dict):
     """``modbus_rtu:///dev/ttyXXX?...`` on CPython, via pyserial."""
     try:
         import serial
-    except ImportError as exc:
+    except ImportError:
+        # No ``from exc`` -- the message is already self-explanatory and
+        # MicroPython warns on PEP 3134 chaining (this function is CPython-
+        # only but the policy is consistent across the codebase).
         raise RuntimeError(
             "modbus_rtu:// on CPython requires pyserial -- `pip install pyserial`"
-        ) from exc
+        )
 
     port = body
     if not port:

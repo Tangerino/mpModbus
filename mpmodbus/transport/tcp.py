@@ -64,9 +64,11 @@ class TCPTransport(Transport):
             try:
                 rtt = await self._ping(self.host, self.ping_timeout_ms)
             except Exception as exc:
+                # No ``from exc`` -- MicroPython warns on PEP 3134 chaining;
+                # the cause's text is already folded into the message below.
                 raise ModbusConnectionError(
                     "ping {} raised {}: {}".format(self.host, type(exc).__name__, exc)
-                ) from exc
+                )
             if not rtt:
                 raise ModbusConnectionError("ping {} failed (host unreachable)".format(self.host))
         import asyncio
@@ -81,20 +83,21 @@ class TCPTransport(Transport):
                 )
             else:
                 self._reader, self._writer = await asyncio.open_connection(self.host, self.port)
-        except asyncio.TimeoutError as exc:
+        except asyncio.TimeoutError:
             raise ModbusConnectionError(
                 "connect to {}:{} timed out after {} ms".format(
                     self.host, self.port, self.connect_timeout_ms
                 )
-            ) from exc
+            )
         except OSError as exc:
             # Refused / unreachable / DNS failure / etc. -- surface as a
             # connection error so the bus loop reconnect path picks it up.
+            # Cause type + message are folded in via ``format(exc)``.
             raise ModbusConnectionError(
                 "connect to {}:{} failed: {}: {}".format(
                     self.host, self.port, type(exc).__name__, exc
                 )
-            ) from exc
+            )
 
     async def close(self) -> None:
         w = self._writer

@@ -1,7 +1,6 @@
 """Tests for CPython/MicroPython compatibility helpers."""
 
 import os
-import re
 
 from mpmodbus import unix_time
 from mpmodbus._compat import _MP_EPOCH_OFFSET, IS_MICROPYTHON
@@ -38,18 +37,25 @@ def test_no_pep3134_exception_chaining_in_library():
     # not supported" at runtime each time the line fires. Ruff's B904 rule
     # would normally guard the OPPOSITE direction, so we keep this static
     # check here. ``mpmodbus/`` MUST be free of ``raise ... from``.
+    #
+    # AST-based: a regex misses multi-line raises (``)`` and ``from`` on
+    # different lines), which is exactly how the original three TCP-open
+    # sites were formatted. ``ast`` ships with CPython but not all
+    # MicroPython ports; on MP without ast we skip -- developers run the
+    # suite on CPython before deploy, which is where this catches drift.
+    try:
+        import ast
+    except ImportError:
+        return
     here = os.path.dirname(__file__)
     pkg_root = os.path.join(os.path.dirname(here), "mpmodbus")
-    pattern = re.compile(r"\braise\s+[A-Za-z_]\w*\s*\([^)]*\)\s+from\s+\S")
     offenders = []
-    # MicroPython's ``os.walk`` is missing on some ports -- iterate by hand.
     stack = [pkg_root]
     while stack:
         d = stack.pop()
         for name in os.listdir(d):
             path = d + "/" + name
             try:
-                # Cheap "is this a directory" probe that works on both ports.
                 os.listdir(path)
                 stack.append(path)
                 continue
@@ -58,7 +64,8 @@ def test_no_pep3134_exception_chaining_in_library():
             if not name.endswith(".py"):
                 continue
             with open(path) as f:
-                for i, line in enumerate(f, 1):
-                    if pattern.search(line):
-                        offenders.append("{}:{}".format(path, i))
+                tree = ast.parse(f.read(), filename=path)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Raise) and node.cause is not None:
+                    offenders.append("{}:{}".format(path, node.lineno))
     assert_equal(offenders, [])
