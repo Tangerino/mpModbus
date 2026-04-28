@@ -141,24 +141,24 @@ async def test_peer_close_raises_connection_error():
 async def test_open_connect_timeout_raises_connection_error_fast():
     """``connect_timeout_ms`` bounds ``asyncio.open_connection`` so an
     unreachable host doesn't park the bus task for the OS's default ~75 s.
-    Uses a use-an-impossible-host trick (TEST-NET-1, RFC 5737) so the
+    Uses TEST-NET-1 (RFC 5737) -- documented unreachable space -- so the
     connect actually attempts a real network operation but cannot succeed."""
-    import time
+    # ``time.monotonic`` is CPython-only; the dual-runtime idiom is
+    # ``_compat.ticks_ms`` + ``ticks_diff``. Same precision both ports.
+    from mpmodbus._compat import ticks_diff, ticks_ms
 
-    # 192.0.2.0/24 is documented test-only space; routers drop it. Connect
-    # will sit there until our timeout fires.
     t = TCPTransport("192.0.2.1", port=502, connect_timeout_ms=200)
-    t0 = time.monotonic()
+    t0 = ticks_ms()
     raised = None
     try:
         await t.open()
     except ModbusConnectionError as exc:
         raised = exc
-    elapsed = time.monotonic() - t0
+    elapsed_ms = ticks_diff(ticks_ms(), t0)
     assert_true(raised is not None, "expected ModbusConnectionError")
     # Must fail well before the OS connect timeout (~75 s) -- we asked for
     # 200 ms and want the implementation to honour it within ~1 s of slack.
-    assert_true(elapsed < 1.0, "connect timeout not honoured: {:.2f}s elapsed".format(elapsed))
+    assert_true(elapsed_ms < 1000, "connect timeout not honoured: {} ms".format(elapsed_ms))
     assert_true(
         "timed out" in str(raised) or "failed" in str(raised), "unexpected error: " + str(raised)
     )
