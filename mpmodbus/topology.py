@@ -998,6 +998,25 @@ class Collector:
                         slave_addr=device.node,
                         timeout_ms=timeout_ms,
                     )
+                # FC 1/2 return one bool per coil/input. Cast each to a 0/1
+                # int so ``decode_registers`` can treat it as a uint16 word
+                # (the natural shape for ``format: uint16`` bit maps).
+                if frame.function == 1:
+                    bits = await client.read_coils(
+                        wire_start,
+                        frame.register_count,
+                        slave_addr=device.node,
+                        timeout_ms=timeout_ms,
+                    )
+                    return [1 if b else 0 for b in bits]
+                if frame.function == 2:
+                    bits = await client.read_discrete_inputs(
+                        wire_start,
+                        frame.register_count,
+                        slave_addr=device.node,
+                        timeout_ms=timeout_ms,
+                    )
+                    return [1 if b else 0 for b in bits]
                 raise NotImplementedError("frame function {} not supported".format(frame.function))
             except ModbusConnectionError:
                 raise

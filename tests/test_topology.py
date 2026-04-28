@@ -1210,6 +1210,131 @@ async def test_driver_offset_zero_reads_at_declared_start():
     assert_equal(readings[0], {"v": 0x0042})
 
 
+async def test_fc1_read_coils_dispatches_and_returns_ints():
+    # FC 1 frames go through ``read_coils`` and surface as 0/1 ints so
+    # ``format: uint16`` bit maps decode without a special path. This is
+    # the WAVESHARE-RELAY shape -- one bool per coil, one map per bit.
+    import asyncio
+
+    drv = ModbusDriver(
+        name="COILS",
+        offset=0,
+        frames=[
+            Frame(
+                name="relays",
+                function=1,
+                start_register=0,
+                register_count=4,
+                maps=[
+                    Map(register=0, format="uint16", name="r0"),
+                    Map(register=1, format="uint16", name="r1"),
+                    Map(register=2, format="uint16", name="r2"),
+                    Map(register=3, format="uint16", name="r3"),
+                ],
+            )
+        ],
+    )
+    reg = DriverRegistry()
+    reg.register(drv)
+
+    # 4 coils with bits [1, 0, 1, 1] -> 0b00001101 -> 0x0D, byte_count = 1.
+    transport = _RecordingTransport(response_pdu=bytes([1, 0x0D]))
+
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "COILS",
+                        "polling_interval": 10.0,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
+    readings = []
+    collector = Collector(
+        topology=topo,
+        transport_factory=lambda url: transport,
+        driver_registry=reg,
+        on_reading=lambda d, f, values: readings.append(values),
+        tick_ms=5,
+        error_threshold=0,
+    )
+    await collector.start()
+    await asyncio.sleep(0.1)
+    await collector.stop()
+
+    assert_true(len(readings) >= 1)
+    assert_equal(readings[0], {"r0": 1, "r1": 0, "r2": 1, "r3": 1})
+
+
+async def test_fc2_read_discrete_inputs_dispatches_and_returns_ints():
+    # FC 2 mirrors FC 1. Regression guard for the WAVESHARE-8I-8O "Inputs"
+    # frame -- shipped configs use function 2 and must round-trip as 0/1.
+    import asyncio
+
+    drv = ModbusDriver(
+        name="DI",
+        offset=0,
+        frames=[
+            Frame(
+                name="inputs",
+                function=2,
+                start_register=0,
+                register_count=2,
+                maps=[
+                    Map(register=0, format="uint16", name="i0"),
+                    Map(register=1, format="uint16", name="i1"),
+                ],
+            )
+        ],
+    )
+    reg = DriverRegistry()
+    reg.register(drv)
+
+    # 2 inputs with bits [0, 1] -> 0b00000010 -> 0x02, byte_count = 1.
+    transport = _RecordingTransport(response_pdu=bytes([1, 0x02]))
+
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "DI",
+                        "polling_interval": 10.0,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
+    readings = []
+    collector = Collector(
+        topology=topo,
+        transport_factory=lambda url: transport,
+        driver_registry=reg,
+        on_reading=lambda d, f, values: readings.append(values),
+        tick_ms=5,
+        error_threshold=0,
+    )
+    await collector.start()
+    await asyncio.sleep(0.1)
+    await collector.stop()
+
+    assert_true(len(readings) >= 1)
+    assert_equal(readings[0], {"i0": 0, "i1": 1})
+
+
 async def test_driver_offset_producing_negative_wire_start_reported_via_on_error():
     import asyncio
 
