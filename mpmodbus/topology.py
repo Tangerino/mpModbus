@@ -660,6 +660,12 @@ class Collector:
                 self._emit(1, "bus {}: factory failed: {}: {}".format(bus.url, type(e).__name__, e))
                 if self.on_error is not None:
                     self.on_error(None, None, e)
+                # Bus is down -> every device on it is unreachable. Move
+                # them to OFFLINE so dashboards / on_state_change consumers
+                # get a single transition event per device, not silence
+                # until the breaker eventually trips. _transition_state is
+                # a no-op when the device is already OFFLINE.
+                self._mark_bus_devices_offline(states)
                 backoff_ms = int(bus.pause_after_error * 1000)
                 continue
             bus_stats["opens"] += 1
@@ -670,6 +676,7 @@ class Collector:
                 self._emit(1, "bus {}: open failed: {}: {}".format(bus.url, type(e).__name__, e))
                 if self.on_error is not None:
                     self.on_error(None, None, e)
+                self._mark_bus_devices_offline(states)
                 backoff_ms = int(bus.pause_after_error * 1000)
                 continue
             self._emit(1, "bus {}: open ok".format(bus.url))
@@ -695,7 +702,24 @@ class Collector:
                 )
                 if self.on_error is not None:
                     self.on_error(None, None, connection_lost)
+                # Same rationale as the open-failure paths above: the bus
+                # just dropped underneath us, so every device on it is
+                # unreachable until the next successful poll restores ONLINE.
+                self._mark_bus_devices_offline(states)
                 backoff_ms = int(bus.pause_after_error * 1000)
+
+    def _mark_bus_devices_offline(self, states):
+        """Transition every device on a bus to OFFLINE.
+
+        Used when the bus itself can't be opened or has just dropped --
+        the per-device circuit breaker can't have fired yet (it only
+        increments on per-poll failures), but the operator's mental
+        model is "bus is down therefore the devices are unreachable".
+        Without this, devices stuck in UNKNOWN at startup never emit a
+        state-change event when their bus refuses to open.
+        """
+        for st in states:
+            self._transition_state(st, CommState.OFFLINE)
 
     async def _sleep_interruptible(self, ms: int) -> None:
         """Sleep in tick-sized chunks so stop() takes effect promptly."""

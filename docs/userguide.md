@@ -762,7 +762,7 @@ Every device is tracked in one of three `CommState` values:
 
 * `CommState.UNKNOWN` — initial, before any poll completes
 * `CommState.ONLINE`  — last poll succeeded
-* `CommState.OFFLINE` — circuit breaker tripped
+* `CommState.OFFLINE` — either the per-device circuit breaker tripped *or* the device's bus failed to open / lost its connection (the bus is down, so every device on it is unreachable)
 
 Transitions fire `on_state_change(device, old, new)`:
 
@@ -773,7 +773,7 @@ def on_state_change(device, old, new):
     print("{}: {} -> {}".format(device.name, comm_state_name(old), comm_state_name(new)))
 ```
 
-A device can go `UNKNOWN -> ONLINE`, `ONLINE -> OFFLINE`, `OFFLINE -> ONLINE` (on recovery). No callback fires for self-transitions.
+A device can go `UNKNOWN -> ONLINE`, `UNKNOWN -> OFFLINE` (bus never opened), `ONLINE -> OFFLINE` (breaker trip *or* connection lost), `OFFLINE -> ONLINE` (on recovery). No callback fires for self-transitions, so a bus that keeps failing to reopen produces exactly one `OFFLINE` event per device, not one per attempt.
 
 ---
 

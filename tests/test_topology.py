@@ -758,6 +758,90 @@ async def test_collector_handles_transport_factory_exception():
     assert_true(len(readings) >= 1)
 
 
+async def test_bus_open_failure_marks_devices_offline():
+    """Every device on a bus that fails to open must transition to OFFLINE.
+
+    Regression: before the fix, a device whose bus never opened stayed in
+    UNKNOWN forever -- no state-change event fired and operators couldn't
+    tell from on_state_change alone that the device was unreachable. The
+    bus-level on_error fires for the transport failure, but the per-device
+    state-change channel must also signal it.
+    """
+    import asyncio
+
+    topo = _bus_for(
+        [
+            {"node": 1, "name": "d1", "type": "ION", "polling_interval": 0.05, "timeout": 1.0},
+            {"node": 2, "name": "d2", "type": "ION", "polling_interval": 0.05, "timeout": 1.0},
+        ]
+    )
+    reg = _make_registry()
+
+    def factory(url):
+        raise ValueError("bus is down: " + url)
+
+    transitions = []
+    collector = Collector(
+        topology=topo,
+        transport_factory=factory,
+        driver_registry=reg,
+        on_state_change=lambda d, old, new: transitions.append((d.name, old, new)),
+        tick_ms=5,
+    )
+    await collector.start()
+    await asyncio.sleep(0.2)
+    await collector.stop()
+
+    # Both devices got exactly one UNKNOWN -> OFFLINE transition. Repeat
+    # bus-open failures don't re-fire (transition_state is a no-op when
+    # state is already OFFLINE) so no flapping.
+    transitioned = {name for name, _o, _n in transitions}
+    assert_equal(transitioned, {"d1", "d2"})
+    for _name, old, new in transitions:
+        assert_equal(old, CommState.UNKNOWN)
+        assert_equal(new, CommState.OFFLINE)
+
+
+async def test_bus_transport_open_failure_marks_devices_offline():
+    """Same as the factory-failure case but the failure is in transport.open()."""
+    import asyncio
+
+    topo = _bus_for(
+        [
+            {"node": 1, "name": "d1", "type": "ION", "polling_interval": 0.05, "timeout": 1.0},
+        ]
+    )
+    reg = _make_registry()
+
+    class _OpenFails(Transport):
+        async def open(self):
+            raise ConnectionRefusedError("nope")
+
+        async def close(self):
+            pass
+
+        async def send_receive(self, slave_addr, pdu, timeout_ms=None):
+            return b""
+
+    transitions = []
+    collector = Collector(
+        topology=topo,
+        transport_factory=lambda url: _OpenFails(),
+        driver_registry=reg,
+        on_state_change=lambda d, old, new: transitions.append((d.name, old, new)),
+        tick_ms=5,
+    )
+    await collector.start()
+    await asyncio.sleep(0.2)
+    await collector.stop()
+
+    assert_true(len(transitions) >= 1)
+    name, old, new = transitions[0]
+    assert_equal(name, "d1")
+    assert_equal(old, CommState.UNKNOWN)
+    assert_equal(new, CommState.OFFLINE)
+
+
 class _DiesAfterTransport(Transport):
     """Works for ``ok_calls`` calls, then raises ModbusConnectionError forever."""
 

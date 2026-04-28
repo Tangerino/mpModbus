@@ -17,6 +17,14 @@ Breaking changes will be called out in this file.
   bit maps decode without a special path. Was the bug behind shipped Waveshare
   driver configs raising `NotImplementedError: frame function 2 not supported`
   mid-poll.
+- Bus-level transport failures (factory exception, `transport.open()` failure,
+  connection lost mid-poll) now transition every device on that bus to
+  `CommState.OFFLINE`. Previously the per-device state-change channel went
+  silent until the per-device circuit breaker eventually tripped, leaving
+  dashboards subscribed only to `on_state_change` unable to tell that an
+  unreachable bus had taken its devices down. The bus-level `on_error`
+  signal still fires alongside (no behavioural regression for callers that
+  already watched the `<bus>` channel).
 
 ### Changed
 
