@@ -105,6 +105,23 @@ asyncio.run(main())
 
 That's the whole API surface for ~80% of use cases.
 
+### Sample-program verbosity (`main.py`)
+
+The `main.py` sample at the repo root reads six `SHOW_*` flags from `secrets.py` so you can tune what the bundled console printers emit without editing the sample. Every flag defaults to `True` (verbose) except `SHOW_RAW_REGISTERS` (verbose debug aid; off by default):
+
+| Flag | Gates |
+|---|---|
+| `SHOW_READINGS` | per-frame `READ` block with decoded values |
+| `SHOW_PERSIST` | per-frame `PERSIST` table of filtered entries |
+| `SHOW_EVENTS` | `STATE` lines on `UNKNOWN` / `ONLINE` / `OFFLINE` transitions |
+| `SHOW_ERRORS` | `ERR` lines for bus + per-device failures |
+| `SHOW_STATS` | buses / devices / frames summary printed on Ctrl-C |
+| `SHOW_RAW_REGISTERS` | pre-decode hex dump of every frame read (off by default) |
+
+Setting a flag to `False` silences only the print — the underlying library pipeline keeps running, so accumulators / persist policies / state tracking all stay live and resume normally when you flip the flag back on. The startup banner echoes the active set so you can see at a glance what's enabled (`show: events errors stats`). The deploy script lints `secrets.py` against the canonical name list and warns on typos before pushing to the board. See `secrets_example.py` for the template.
+
+These flags are sample-specific. In your own program, just don't wire the callback you don't want, or gate inside it.
+
 ### What's in a topology
 
 A topology JSON describes the buses you have and the devices on each one. The bus URL is the single source of truth for connection details, including GPIO pin assignments for RTU on MicroPython:
