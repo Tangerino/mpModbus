@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  # Pin the MicroPython version we test against. Bump this to upgrade.
+  # Bumping it also invalidates the build cache below.
+  MICROPYTHON_VERSION: v1.22.0
+
 jobs:
   lint:
     name: Lint (ruff)
@@ -38,20 +43,49 @@ jobs:
         run: python run_tests.py
 
   test-micropython:
-    # Runs the hermetic suite against the MicroPython unix port. This
-    # catches the vast majority of MP-specific issues -- stdlib gaps,
-    # integer/float quirks, asyncio differences -- but does NOT exercise
-    # ESP32-specific behaviour (UART hardware FIFO, RS-485 wiring, Wi-Fi,
-    # RAM pressure). Real-hardware verification is documented in
-    # ``docs/test_on_device.md`` and is part of the pre-tag release
-    # checklist, not CI.
+    # Runs the hermetic suite against the MicroPython unix port. Catches
+    # the vast majority of MP-specific issues -- stdlib gaps, integer/
+    # float quirks, asyncio differences -- but does NOT exercise ESP32-
+    # specific behaviour (UART hardware FIFO, RS-485, Wi-Fi, RAM). Real-
+    # hardware verification is documented in ``docs/test_on_device.md``
+    # as a pre-tag release step, not CI.
     name: Tests on MicroPython
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up MicroPython unix port
-        uses: BrianPugh/setup-micropython@v2
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libffi-dev pkg-config
+
+      - name: Cache MicroPython build
+        id: cache-mp
+        uses: actions/cache@v4
         with:
-          reference: v1.22.0
+          # The whole micropython tree -- submodules + built binary. Keyed
+          # on the version env var, so bumping it busts the cache.
+          path: micropython
+          key: micropython-${{ env.MICROPYTHON_VERSION }}-${{ runner.os }}-v3
+
+      - name: Build MicroPython unix port
+        if: steps.cache-mp.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          # MP requires a real submodule fetch (lwip, mbedtls, etc.), so
+          # we can't use ``--depth 1`` on the parent clone -- the submodules
+          # need history to resolve. ``make submodules`` then drives the
+          # individual submodule init for the unix port.
+          git clone --branch ${{ env.MICROPYTHON_VERSION }} \
+            https://github.com/micropython/micropython.git micropython
+          make -C micropython/mpy-cross
+          make -C micropython/ports/unix submodules
+          make -C micropython/ports/unix
+
+      - name: Verify MicroPython binary
+        run: |
+          micropython/ports/unix/build-standard/micropython -c \
+            "import sys; print(sys.implementation)"
+
       - name: Run hermetic test suite under MicroPython
-        run: micropython run_tests.py
+        run: micropython/ports/unix/build-standard/micropython run_tests.py
