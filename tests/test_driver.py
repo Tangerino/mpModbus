@@ -18,6 +18,7 @@ from tests._framework import assert_equal, assert_raises, assert_true
 
 # --- format / persist / aggregation parsing ---------------------------------
 
+
 def test_parse_format_known_names():
     assert_equal(parse_format("uint16"), Format.UINT16)
     assert_equal(parse_format("INT32"), Format.INT32)
@@ -35,6 +36,7 @@ def test_parse_format_rejects_unknown():
 
 def test_parse_persist_named_and_periodic():
     from mpmodbus.driver import Persist
+
     assert_equal(parse_persist("never"), Persist.NEVER)
     assert_equal(parse_persist("on_change"), Persist.ON_CHANGE)
     assert_equal(parse_persist("15m"), 15)
@@ -46,6 +48,7 @@ def test_parse_persist_unknown_string_falls_through_to_expression():
     # Expressions like this one are evaluated at runtime by the collector;
     # the library must accept them without crashing during driver load.
     from mpmodbus.driver import Persist
+
     assert_equal(
         parse_persist("'15m' if @pm_op_mode != 5120 else 'never'"),
         Persist.EXPRESSION,
@@ -86,6 +89,7 @@ def test_decode_kron_3210_byte_and_word_swapped():
 
 def test_kron_formats_use_two_registers_not_four():
     from mpmodbus.driver import format_word_count
+
     assert_equal(format_word_count(Format.KRON_0123), 2)
     assert_equal(format_word_count(Format.KRON_2301), 2)
     assert_equal(format_word_count(Format.KRON_3210), 2)
@@ -101,6 +105,7 @@ def test_parse_aggregation():
 
 # --- format_word_count -------------------------------------------------------
 
+
 def test_format_word_count():
     assert_equal(format_word_count(Format.UINT16), 1)
     assert_equal(format_word_count(Format.UINT32), 2)
@@ -112,6 +117,7 @@ def test_format_word_count():
 
 
 # --- mask helpers ------------------------------------------------------------
+
 
 def test_mask_to_bitmask_full_byte():
     assert_equal(mask_to_bitmask("7..0"), 0xFF)
@@ -139,6 +145,7 @@ def test_apply_mask_extracts_field():
 
 
 # --- decode_registers --------------------------------------------------------
+
 
 def test_decode_uint16():
     assert_equal(decode_registers(Format.UINT16, [0x1234]), 0x1234)
@@ -210,17 +217,20 @@ def test_decode_string_c_stops_at_first_null_byte():
     # 'AB' (0x4142) 'C\0' (0x4300) -> stops at the low byte null.
     # STRING_C semantics: per-register break on either byte being zero.
     from mpmodbus.driver import Format, decode_registers
+
     assert_equal(decode_registers(Format.STRING_C, [0x4142, 0x4300]), "ABC")
 
 
 def test_decode_string_c_stops_on_high_byte_null():
     # 'AB' (0x4142) '\0X' (0x0058) -> stops at the high-byte null, X dropped.
     from mpmodbus.driver import Format, decode_registers
+
     assert_equal(decode_registers(Format.STRING_C, [0x4142, 0x0058]), "AB")
 
 
 def test_decode_string_c_no_terminator_uses_all_bytes():
     from mpmodbus.driver import Format, decode_registers
+
     assert_equal(
         decode_registers(Format.STRING_C, [0x4142, 0x4344]),
         "ABCD",
@@ -231,6 +241,7 @@ def test_decode_string_c_accepts_bytes_above_ascii():
     # chr() accepts any int; this confirms we didn't regress to strict ASCII
     # decoding which would have failed on e.g. 0xC3 (UTF-8 lead byte).
     from mpmodbus.driver import Format, decode_registers
+
     assert_equal(
         decode_registers(Format.STRING_C, [0x00C3]),
         "",  # high byte 0x00 -> break before emitting
@@ -246,6 +257,7 @@ def test_decode_with_scale():
 
 
 # --- Map / Frame / Driver ----------------------------------------------------
+
 
 def test_map_from_dict_minimum():
     m = Map.from_dict({"register": 0, "format": "uint16", "name": "x"})
@@ -269,9 +281,11 @@ def test_map_decode_applies_enum_lookup():
     # Typical Schneider ION volts_mode payload: the raw register
     # value is the index into a comma-separated list of names. The emitted
     # format puts "(<index>)" after the name.
-    enum = ("4W-Wye or 9S 4 Wire Wye/Delta,Delta or 35S - 3 Wire,"
-            "Single,Demo,3W-Wye or 36S - 4 Wire Wye,Direct-Delta,"
-            "29S - 4 Wire Wye")
+    enum = (
+        "4W-Wye or 9S 4 Wire Wye/Delta,Delta or 35S - 3 Wire,"
+        "Single,Demo,3W-Wye or 36S - 4 Wire Wye,Direct-Delta,"
+        "29S - 4 Wire Wye"
+    )
     m = Map(register=4001, format="uint16", name="volts_mode", enum=enum)
     assert_equal(m.decode([3]), "Demo (3)")
     assert_equal(m.decode([0]), "4W-Wye or 9S 4 Wire Wye/Delta (0)")
@@ -291,8 +305,7 @@ def test_map_decode_enum_strips_whitespace_around_names():
 def test_map_decode_enum_with_scale_uses_scaled_index():
     # Pipeline order: scale is applied first, then enum uses int(value). A scale
     # of 0.5 on raw 6 -> 3.0 -> enum index 3.
-    m = Map(register=0, format="uint16", name="x",
-            enum="a,b,c,d,e", scale=0.5)
+    m = Map(register=0, format="uint16", name="x", enum="a,b,c,d,e", scale=0.5)
     assert_equal(m.decode([6]), "d (3)")
 
 
@@ -311,6 +324,7 @@ def test_map_enum_none_equivalent_to_no_enum():
 # post_script
 # ---------------------------------------------------------------------------
 
+
 def test_map_post_script_operates_on_value():
     m = Map(register=0, format="uint16", name="x", post_script="value + 1")
     assert_equal(m.decode([5]), 6)
@@ -320,8 +334,7 @@ def test_map_post_script_can_reference_other_points_via_at_refs():
     # post_script with no access to @other_point just sees None for it, so
     # the context-free Map.decode path can't test this. Go through the
     # context-aware path.
-    m = Map(register=0, format="uint16", name="x",
-            post_script="value + @other")
+    m = Map(register=0, format="uint16", name="x", post_script="value + @other")
     assert_equal(
         m.decode([10], at_vars={"other": 32}),
         42,
@@ -329,8 +342,7 @@ def test_map_post_script_can_reference_other_points_via_at_refs():
 
 
 def test_map_post_script_is_case_insensitive_for_at_refs():
-    m = Map(register=0, format="uint16", name="x",
-            post_script="value + @FOO_BAR")
+    m = Map(register=0, format="uint16", name="x", post_script="value + @FOO_BAR")
     # @FOO_BAR -> __vars__.get("foo_bar")
     assert_equal(
         m.decode([1], at_vars={"foo_bar": 99}),
@@ -348,15 +360,18 @@ def test_map_post_script_failure_keeps_previous_value():
 # scale as expression
 # ---------------------------------------------------------------------------
 
+
 def test_scale_expression_can_reference_earlier_map_via_at_ref():
     # scale = "value * @factor" -- valid if `factor` was decoded earlier in
     # the same frame (maps processed in list order).
     f = Frame(
-        name="f", function=3, start_register=0, register_count=2,
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=2,
         maps=[
             Map(register=0, format="uint16", name="factor"),
-            Map(register=1, format="uint16", name="scaled",
-                scale="value * @factor"),
+            Map(register=1, format="uint16", name="scaled", scale="value * @factor"),
         ],
     )
     at_vars = {}
@@ -371,10 +386,12 @@ def test_scale_expression_referencing_later_map_resolves_none():
     # hasn't been decoded yet. @ref returns None -> expression errors ->
     # apply_transforms keeps the raw value unchanged.
     f = Frame(
-        name="f", function=3, start_register=0, register_count=2,
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=2,
         maps=[
-            Map(register=0, format="uint16", name="scaled",
-                scale="value * @factor"),
+            Map(register=0, format="uint16", name="scaled", scale="value * @factor"),
             Map(register=1, format="uint16", name="factor"),
         ],
     )
@@ -385,14 +402,20 @@ def test_scale_expression_referencing_later_map_resolves_none():
 
 
 def test_map_scale_as_expression_references_topo():
-    m = Map(register=0, format="uint16", name="kwh", scale="value * topo.get('tp', 1) * topo.get('tc', 1)")
+    m = Map(
+        register=0,
+        format="uint16",
+        name="kwh",
+        scale="value * topo.get('tp', 1) * topo.get('tc', 1)",
+    )
     # raw=10, tp=2, tc=3 -> 10 * 2 * 3 = 60
     assert_equal(m.decode([10], topo={"tp": 2, "tc": 3}), 60)
 
 
 def test_map_scale_expression_with_missing_topo_uses_defaults():
-    m = Map(register=0, format="uint16", name="x",
-            scale="value * topo.get('tp', 1) * topo.get('tc', 1)")
+    m = Map(
+        register=0, format="uint16", name="x", scale="value * topo.get('tp', 1) * topo.get('tc', 1)"
+    )
     # No topo -> defaults kick in -> 10 * 1 * 1 = 10
     assert_equal(m.decode([10]), 10)
 
@@ -411,26 +434,42 @@ def test_map_numeric_scale_unchanged_by_refactor():
 # Frame.disabled as expression, evaluated per poll
 # ---------------------------------------------------------------------------
 
+
 def test_frame_disabled_bool_false_runs_normally():
-    f = Frame(name="f", function=3, start_register=0, register_count=1,
-              maps=[Map(register=0, format="uint16", name="x")],
-              disabled=False)
+    f = Frame(
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=1,
+        maps=[Map(register=0, format="uint16", name="x")],
+        disabled=False,
+    )
     assert_equal(f.is_disabled(), False)
 
 
 def test_frame_disabled_bool_true_is_disabled():
-    f = Frame(name="f", function=3, start_register=0, register_count=1,
-              maps=[Map(register=0, format="uint16", name="x")],
-              disabled=True)
+    f = Frame(
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=1,
+        maps=[Map(register=0, format="uint16", name="x")],
+        disabled=True,
+    )
     assert_equal(f.is_disabled(), True)
 
 
 def test_frame_disabled_expression_is_evaluated_with_context():
     # disabled = "1 if @kwh_index > 0 else 0" -- classic ION backup-frame
     # pattern: skip once the primary frame has populated kwh_index.
-    f = Frame(name="f", function=3, start_register=0, register_count=1,
-              maps=[Map(register=0, format="uint16", name="x")],
-              disabled="1 if @kwh_index > 0 else 0")
+    f = Frame(
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=1,
+        maps=[Map(register=0, format="uint16", name="x")],
+        disabled="1 if @kwh_index > 0 else 0",
+    )
     assert_equal(f.is_disabled(at_vars={"kwh_index": 0}), False)
     assert_equal(f.is_disabled(at_vars={"kwh_index": 10}), True)
 
@@ -438,9 +477,14 @@ def test_frame_disabled_expression_is_evaluated_with_context():
 def test_frame_disabled_expression_error_treated_as_not_disabled():
     # Expression with @-ref so it's recognized as an expression, and a
     # division by zero so evaluation raises.
-    f = Frame(name="f", function=3, start_register=0, register_count=1,
-              maps=[Map(register=0, format="uint16", name="x")],
-              disabled="1 / @zero")
+    f = Frame(
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=1,
+        maps=[Map(register=0, format="uint16", name="x")],
+        disabled="1 / @zero",
+    )
     # @zero -> None; None / int -> TypeError -> fail-open "not disabled".
     assert_equal(f.is_disabled(at_vars={}), False)
 
@@ -449,14 +493,17 @@ def test_frame_disabled_expression_error_treated_as_not_disabled():
 # Frame.decode threads at_vars so later maps see earlier ones
 # ---------------------------------------------------------------------------
 
+
 def test_frame_decode_evaluates_virtual_register_expression():
     # Virtual map: register is a string expression using topo.
     f = Frame(
-        name="f", function=3, start_register=0, register_count=1,
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=1,
         maps=[
             Map(register=0, format="uint16", name="real"),
-            Map(register="topo.get('tp', 1) * topo.get('tc', 1)",
-                format="native", name="tp_tc"),
+            Map(register="topo.get('tp', 1) * topo.get('tc', 1)", format="native", name="tp_tc"),
         ],
     )
     at_vars = {}
@@ -471,7 +518,10 @@ def test_frame_decode_virtual_register_can_reference_earlier_points():
     # The 2nd map's virtual register formula sums two other points that were
     # decoded earlier in the same frame.
     f = Frame(
-        name="f", function=3, start_register=0, register_count=2,
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=2,
         maps=[
             Map(register=0, format="uint16", name="a"),
             Map(register=1, format="uint16", name="b"),
@@ -486,10 +536,18 @@ def test_frame_decode_virtual_register_expression_apply_transforms_runs():
     # Virtual register + scale + post_script: make sure the full pipeline is
     # applied to the evaluated raw value.
     f = Frame(
-        name="f", function=3, start_register=0, register_count=1,
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=1,
         maps=[
-            Map(register="topo.get('ke', 1)", format="native", name="k",
-                scale=10, post_script="value + 1"),
+            Map(
+                register="topo.get('ke', 1)",
+                format="native",
+                name="k",
+                scale=10,
+                post_script="value + 1",
+            ),
         ],
     )
     # raw = topo.ke = 7
@@ -501,7 +559,10 @@ def test_frame_decode_virtual_register_expression_apply_transforms_runs():
 
 def test_frame_decode_virtual_register_evaluation_error_skips_map():
     f = Frame(
-        name="f", function=3, start_register=0, register_count=1,
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=1,
         maps=[
             Map(register=0, format="uint16", name="real"),
             # Division-by-zero: topo.x defaults to 0 -> 1/0.
@@ -517,7 +578,10 @@ def test_frame_decode_plain_string_register_without_expression_skipped():
     # A non-expression string like "abc" -- looks_like_expression is False, so
     # register_expr is None; Frame.decode skips it silently.
     f = Frame(
-        name="f", function=3, start_register=0, register_count=1,
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=1,
         maps=[
             Map(register="not_an_expression", format="native", name="x"),
         ],
@@ -529,7 +593,10 @@ def test_frame_decode_plain_string_register_without_expression_skipped():
 def test_frame_decode_populates_at_vars_progressively():
     # Map B's post_script references Map A's value via @a.
     f = Frame(
-        name="f", function=3, start_register=0, register_count=2,
+        name="f",
+        function=3,
+        start_register=0,
+        register_count=2,
         maps=[
             Map(register=0, format="uint16", name="a"),
             Map(register=1, format="uint16", name="b", post_script="value + @a"),
@@ -544,24 +611,29 @@ def test_frame_decode_populates_at_vars_progressively():
 
 
 def test_frame_from_dict_and_decode():
-    frame = Frame.from_dict({
-        "name": "block_a",
-        "function": 3,
-        "start_register": 100,
-        "register_count": 4,
-        "maps": [
-            {"register": 100, "format": "uint16", "name": "v"},
-            {"register": 101, "format": "int16",  "name": "i"},
-            {"register": 102, "format": "uint32", "name": "p"},
-        ],
-    })
+    frame = Frame.from_dict(
+        {
+            "name": "block_a",
+            "function": 3,
+            "start_register": 100,
+            "register_count": 4,
+            "maps": [
+                {"register": 100, "format": "uint16", "name": "v"},
+                {"register": 101, "format": "int16", "name": "i"},
+                {"register": 102, "format": "uint32", "name": "p"},
+            ],
+        }
+    )
     decoded = frame.decode([0x000A, 0xFFFF, 0x0001, 0x0002])
     assert_equal(decoded, {"v": 0x000A, "i": -1, "p": 0x00010002})
 
 
 def test_frame_decode_skips_out_of_range_maps():
     frame = Frame(
-        name="x", function=3, start_register=0, register_count=1,
+        name="x",
+        function=3,
+        start_register=0,
+        register_count=1,
         maps=[
             Map(register=0, format="uint16", name="ok"),
             Map(register=10, format="uint16", name="missing"),
@@ -573,22 +645,24 @@ def test_frame_decode_skips_out_of_range_maps():
 
 
 def test_modbus_driver_from_dict():
-    d = ModbusDriver.from_dict({
-        "name": "ION",
-        "offset": 0,
-        "frames": [
-            {
-                "name": "f1",
-                "function": 3,
-                "start_register": 0,
-                "register_count": 1,
-                "maps": [
-                    {"register": 0, "format": "uint16", "name": "x"},
-                ],
-            }
-        ],
-        "attributes": {"vendor": "schneider"},
-    })
+    d = ModbusDriver.from_dict(
+        {
+            "name": "ION",
+            "offset": 0,
+            "frames": [
+                {
+                    "name": "f1",
+                    "function": 3,
+                    "start_register": 0,
+                    "register_count": 1,
+                    "maps": [
+                        {"register": 0, "format": "uint16", "name": "x"},
+                    ],
+                }
+            ],
+            "attributes": {"vendor": "schneider"},
+        }
+    )
     assert_equal(d.name, "ION")
     assert_equal(len(d.frames), 1)
     assert_equal(d.attributes.get("vendor"), "schneider")

@@ -21,16 +21,18 @@ class ModbusClient:
 
     # -- read --------------------------------------------------------------
 
-    async def read_coils(self, address: int, quantity: int,
-                         slave_addr=None, timeout_ms=None) -> list:
-        body = await self._exchange(
-            PDU.read_coils(address, quantity), slave_addr, timeout_ms
-        )
+    async def read_coils(
+        self, address: int, quantity: int, slave_addr=None, timeout_ms=None
+    ) -> list:
+        body = await self._exchange(PDU.read_coils(address, quantity), slave_addr, timeout_ms)
         return PDU.parse_bits_response(body[1:], quantity)
 
     async def read_discrete_inputs(
-        self, address: int, quantity: int,
-        slave_addr=None, timeout_ms=None,
+        self,
+        address: int,
+        quantity: int,
+        slave_addr=None,
+        timeout_ms=None,
     ) -> list:
         body = await self._exchange(
             PDU.read_discrete_inputs(address, quantity), slave_addr, timeout_ms
@@ -38,8 +40,12 @@ class ModbusClient:
         return PDU.parse_bits_response(body[1:], quantity)
 
     async def read_holding_registers(
-        self, address: int, quantity: int, signed: bool = False,
-        slave_addr=None, timeout_ms=None,
+        self,
+        address: int,
+        quantity: int,
+        signed: bool = False,
+        slave_addr=None,
+        timeout_ms=None,
     ) -> list:
         body = await self._exchange(
             PDU.read_holding_registers(address, quantity), slave_addr, timeout_ms
@@ -47,8 +53,12 @@ class ModbusClient:
         return PDU.parse_registers_response(body[1:], signed=signed)
 
     async def read_input_registers(
-        self, address: int, quantity: int, signed: bool = False,
-        slave_addr=None, timeout_ms=None,
+        self,
+        address: int,
+        quantity: int,
+        signed: bool = False,
+        slave_addr=None,
+        timeout_ms=None,
     ) -> list:
         body = await self._exchange(
             PDU.read_input_registers(address, quantity), slave_addr, timeout_ms
@@ -58,18 +68,24 @@ class ModbusClient:
     # -- write -------------------------------------------------------------
 
     async def write_single_coil(
-        self, address: int, value, slave_addr=None, timeout_ms=None,
+        self,
+        address: int,
+        value,
+        slave_addr=None,
+        timeout_ms=None,
     ) -> bool:
-        body = await self._exchange(
-            PDU.write_single_coil(address, value), slave_addr, timeout_ms
-        )
+        body = await self._exchange(PDU.write_single_coil(address, value), slave_addr, timeout_ms)
         echo_addr, echo_val = PDU.parse_write_single_response(body)
         expected_val = 0xFF00 if value else 0x0000
         return echo_addr == address and echo_val == expected_val
 
     async def write_single_register(
-        self, address: int, value: int, signed: bool = False,
-        slave_addr=None, timeout_ms=None,
+        self,
+        address: int,
+        value: int,
+        signed: bool = False,
+        slave_addr=None,
+        timeout_ms=None,
     ) -> bool:
         body = await self._exchange(
             PDU.write_single_register(address, value, signed=signed),
@@ -81,7 +97,11 @@ class ModbusClient:
         return echo_addr == address and echo_val == expected_val
 
     async def write_multiple_coils(
-        self, address: int, values, slave_addr=None, timeout_ms=None,
+        self,
+        address: int,
+        values,
+        slave_addr=None,
+        timeout_ms=None,
     ) -> bool:
         body = await self._exchange(
             PDU.write_multiple_coils(address, values), slave_addr, timeout_ms
@@ -90,8 +110,12 @@ class ModbusClient:
         return echo_addr == address and echo_qty == len(values)
 
     async def write_multiple_registers(
-        self, address: int, values, signed: bool = False,
-        slave_addr=None, timeout_ms=None,
+        self,
+        address: int,
+        values,
+        signed: bool = False,
+        slave_addr=None,
+        timeout_ms=None,
     ) -> bool:
         if isinstance(values, int):
             values = [values]

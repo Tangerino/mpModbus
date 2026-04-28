@@ -40,6 +40,7 @@ def make_transport_factory():
             host, _, port = hostport.partition(":")
             return TCPTransport(host, port=int(port), response_timeout_ms=3000)
         return TCPTransport(hostport, port=502, response_timeout_ms=3000)
+
     return factory
 
 
@@ -66,9 +67,7 @@ async def main(args):
         args.topology or os.path.join(args.project, "topologies", "topology.json")
     )
     drivers_dir = os.path.join(args.project, "drivers")
-    drivers, _, failed, unresolved = load_drivers_for_topology(
-        drivers_dir, topology
-    )
+    drivers, _, failed, unresolved = load_drivers_for_topology(drivers_dir, topology)
     for path, exc in failed:
         print("driver load failed: {}: {}".format(path, exc))
     if unresolved:
@@ -83,8 +82,9 @@ async def main(args):
         topology=topology,
         transport_factory=make_transport_factory(),
         driver_registry=drivers,
-        on_state_change=lambda d, old, new: print("STATE {} {} -> {}".format(
-            d.name, comm_state_name(old), comm_state_name(new))),
+        on_state_change=lambda d, old, new: print(
+            "STATE {} {} -> {}".format(d.name, comm_state_name(old), comm_state_name(new))
+        ),
     )
 
     await collector.start()
@@ -94,10 +94,12 @@ async def main(args):
             print("device did not come online in time")
             return
 
-        print("submitting write_single_register: reg={} value={}".format(
-            args.register, args.value))
+        print("submitting write_single_register: reg={} value={}".format(args.register, args.value))
         future = collector.submit_write(
-            device, function_code=6, register=args.register, value=args.value,
+            device,
+            function_code=6,
+            register=args.register,
+            value=args.value,
             timeout_ms=3000,
         )
         try:
@@ -113,11 +115,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--project", default=DEFAULT_PROJECT)
     p.add_argument("--topology", default=None)
-    p.add_argument("--device", required=True,
-                   help="device name as spelled in the topology JSON")
-    p.add_argument("--register", type=int, required=True,
-                   help="holding register address (wire addressing)")
-    p.add_argument("--value", type=int, required=True,
-                   help="value to write (0..65535)")
+    p.add_argument("--device", required=True, help="device name as spelled in the topology JSON")
+    p.add_argument(
+        "--register", type=int, required=True, help="holding register address (wire addressing)"
+    )
+    p.add_argument("--value", type=int, required=True, help="value to write (0..65535)")
     args = p.parse_args()
     asyncio.run(main(args))

@@ -27,6 +27,7 @@ else:
 
 async def sleep_ms(ms):
     import asyncio
+
     if ms <= 0:
         await asyncio.sleep(0)
     else:
@@ -53,6 +54,7 @@ def unix_time():
     with native stamps for display.
     """
     import time
+
     t = time.time()
     if IS_MICROPYTHON:
         return t + _MP_EPOCH_OFFSET

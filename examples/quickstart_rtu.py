@@ -40,12 +40,19 @@ async def main(port, baudrate, slave, start, count):
     # Non-blocking pyserial: timeout=0 means "never wait inside serial.read";
     # the RTUTransport polls via the inter-byte gap heuristic.
     ser = serial.Serial(
-        port, baudrate=baudrate, bytesize=8, parity="N", stopbits=1,
-        timeout=0, write_timeout=1,
+        port,
+        baudrate=baudrate,
+        bytesize=8,
+        parity="N",
+        stopbits=1,
+        timeout=0,
+        write_timeout=1,
     )
     try:
         transport = RTUTransport(
-            ser, response_timeout_ms=1000, inter_byte_timeout_ms=20,
+            ser,
+            response_timeout_ms=1000,
+            inter_byte_timeout_ms=20,
         )
         client = ModbusClient(transport, slave_addr=slave)
         regs = await client.read_holding_registers(start, count)

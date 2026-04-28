@@ -45,6 +45,7 @@ from .transport import RTUTransport, TCPTransport
 # URL parsing (regex-free; runs identically on CPython + MicroPython)
 # ---------------------------------------------------------------------------
 
+
 def _parse_query(qs: str) -> dict:
     """Hand-rolled ``a=1&b=2`` parser. MicroPython has no ``urllib.parse``."""
     out = {}
@@ -75,6 +76,7 @@ def _parse_bus_url(url: str) -> tuple:
 # RS-485 direction-control wrapper (MicroPython only)
 # ---------------------------------------------------------------------------
 
+
 class _DEControlledUART:
     """Wrap a ``machine.UART`` so RS-485 DE/~RE direction is driven manually.
 
@@ -85,9 +87,9 @@ class _DEControlledUART:
     before lowering DE -- otherwise the trailing CRC byte gets clipped.
     """
 
-    def __init__(self, uart, de_pin, baudrate: int,
-                 bits: int = 8, stopbits: int = 1):
+    def __init__(self, uart, de_pin, baudrate: int, bits: int = 8, stopbits: int = 1):
         import time as _time
+
         self._time = _time
         self._uart = uart
         self._de = de_pin
@@ -156,7 +158,8 @@ def _make_tcp_transport(body: str, query: dict):
     timeout_ms = int(query.get("response_timeout_ms", "3000"))
     connect_timeout_ms = int(query.get("connect_timeout_ms", "5000"))
     return TCPTransport(
-        host, port=port,
+        host,
+        port=port,
         response_timeout_ms=timeout_ms,
         connect_timeout_ms=connect_timeout_ms,
     )
@@ -182,8 +185,9 @@ def _make_rtu_micropython(body: str, query: dict):
         # uninteresting ("invalid literal for int()..."); our message is
         # more useful so we explicitly suppress the chained traceback.
         raise ValueError(
-            "modbus_rtu: expected integer UART id, got '" + uart_id_str +
-            "'. On MicroPython the URL is modbus_rtu://<uart_id>?..., not a "
+            "modbus_rtu: expected integer UART id, got '"
+            + uart_id_str
+            + "'. On MicroPython the URL is modbus_rtu://<uart_id>?..., not a "
             "device path."
         ) from None
 
@@ -237,8 +241,7 @@ def _make_rtu_cpython(body: str, query: dict):
         import serial
     except ImportError as exc:
         raise RuntimeError(
-            "modbus_rtu:// on CPython requires pyserial -- "
-            "`pip install pyserial`"
+            "modbus_rtu:// on CPython requires pyserial -- `pip install pyserial`"
         ) from exc
 
     port = body
@@ -252,15 +255,18 @@ def _make_rtu_cpython(body: str, query: dict):
     stopbits = int(query.get("stopbits", "1"))
 
     ser = serial.Serial(
-        port=port, baudrate=baud, bytesize=bits, parity=parity,
-        stopbits=stopbits, timeout=0,
+        port=port,
+        baudrate=baud,
+        bytesize=bits,
+        parity=parity,
+        stopbits=stopbits,
+        timeout=0,
     )
     return RTUTransport(ser, response_timeout_ms=1000)
 
 
 def _is_micropython() -> bool:
-    return getattr(sys, "implementation", None) and \
-        sys.implementation.name == "micropython"
+    return getattr(sys, "implementation", None) and sys.implementation.name == "micropython"
 
 
 def make_transport_factory():
@@ -270,6 +276,7 @@ def make_transport_factory():
     instead of writing it themselves. Every transport detail -- including
     pin numbers on MicroPython -- is read from the URL query string.
     """
+
     def factory(url):
         scheme, body, query = _parse_bus_url(url)
         if scheme == "modbus_tcp":
@@ -286,6 +293,7 @@ def make_transport_factory():
 # ---------------------------------------------------------------------------
 # High-level controller
 # ---------------------------------------------------------------------------
+
 
 class mpModbus:
     """Lifecycle controller for the Collector + topology + driver registry.
@@ -382,10 +390,8 @@ class mpModbus:
         """Reload topology + drivers + Collector. Safe to call any time the
         Collector isn't actively polling."""
         self.topology = load_topology_file(self.topology_path)
-        self.drivers, self.loaded, self.failed, self.unresolved = (
-            load_drivers_for_topology(
-                self.drivers_dir, self.topology, self.extra_drivers
-            )
+        self.drivers, self.loaded, self.failed, self.unresolved = load_drivers_for_topology(
+            self.drivers_dir, self.topology, self.extra_drivers
         )
         self._collector = Collector(
             topology=self.topology,
@@ -462,38 +468,36 @@ class mpModbus:
     #     # Or generic, when you want the FC explicit:
     #     await ctx.write("meter-1", function_code=6, register=4001, value=42)
 
-    def write(self, device, function_code: int, register: int, value,
-              timeout_ms=None):
+    def write(self, device, function_code: int, register: int, value, timeout_ms=None):
         """Queue a write. Returns a coroutine -- ``await`` it to get the
         result. Raises ``RuntimeError`` if called before :meth:`start`."""
         return self._collector.submit_write(
-            self.device(device), function_code, register, value,
+            self.device(device),
+            function_code,
+            register,
+            value,
             timeout_ms=timeout_ms,
         )
 
     def write_coil(self, device, register: int, value, timeout_ms=None):
         """Function code 5 -- write a single coil. ``value`` is truthy/falsy."""
-        return self.write(device, 5, register, bool(value),
-                          timeout_ms=timeout_ms)
+        return self.write(device, 5, register, bool(value), timeout_ms=timeout_ms)
 
     def write_register(self, device, register: int, value: int, timeout_ms=None):
         """Function code 6 -- write a single holding register (16-bit)."""
-        return self.write(device, 6, register, int(value),
-                          timeout_ms=timeout_ms)
+        return self.write(device, 6, register, int(value), timeout_ms=timeout_ms)
 
     def write_coils(self, device, register: int, values, timeout_ms=None):
         """Function code 15 -- write multiple coils starting at ``register``.
 
         ``values`` is a sequence of truthy/falsy values, one per coil.
         """
-        return self.write(device, 15, register, [bool(v) for v in values],
-                          timeout_ms=timeout_ms)
+        return self.write(device, 15, register, [bool(v) for v in values], timeout_ms=timeout_ms)
 
     def write_registers(self, device, register: int, values, timeout_ms=None):
         """Function code 16 -- write multiple holding registers starting at
         ``register``. ``values`` is a sequence of 16-bit ints."""
-        return self.write(device, 16, register, [int(v) for v in values],
-                          timeout_ms=timeout_ms)
+        return self.write(device, 16, register, [int(v) for v in values], timeout_ms=timeout_ms)
 
     # -- async lifecycle ----------------------------------------------------
 
@@ -516,6 +520,7 @@ class mpModbus:
         if not self._running:
             return self
         import asyncio
+
         try:
             await asyncio.wait_for(self._collector.stop(), timeout_s)
         except (asyncio.TimeoutError, TimeoutError):

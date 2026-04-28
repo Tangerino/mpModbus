@@ -12,6 +12,7 @@ from mpmodbus.crc import crc16
 # Fake serial port (duck-types pyserial / machine.UART)
 # ---------------------------------------------------------------------------
 
+
 class FakeSerial:
     """In-memory serial.
 
@@ -70,6 +71,7 @@ def make_rtu_exception(slave_addr, function_code, exception_code):
 # ---------------------------------------------------------------------------
 # Fake asyncio streams (for the TCP transport)
 # ---------------------------------------------------------------------------
+
 
 class FakeReader:
     def __init__(self):

@@ -28,6 +28,7 @@ def _is_number(v):
 
 class _Current:
     """Emit the latest value. Default / LAST / anything not specialized."""
+
     __slots__ = ("_last",)
 
     def __init__(self):
@@ -157,6 +158,7 @@ class _Delta:
     where each window reports the *incremental* amount since the last
     persisted reading.
     """
+
     __slots__ = ("_initial", "_last")
 
     def __init__(self):
@@ -191,6 +193,7 @@ class _TimeOn:
     For short poll intervals this bias is negligible; for long ones,
     up-stream sampling should be increased.
     """
+
     __slots__ = ("_timer_ms", "_ms", "_last")
 
     def __init__(self):
@@ -221,6 +224,7 @@ class _TimeOn:
 
 class _TimeOff:
     """Cumulative seconds during which the value was falsy. Mirrors _TimeOn."""
+
     __slots__ = ("_timer_ms", "_ms", "_last")
 
     def __init__(self):

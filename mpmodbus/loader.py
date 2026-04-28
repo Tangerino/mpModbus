@@ -89,6 +89,7 @@ def load_drivers_for_topology(
     """
     if listdir is None or isfile is None or path_join is None or isdir is None:
         import os
+
         # ``os.path`` is absent on MicroPython. Access via ``getattr`` and
         # fall back to pure-string helpers so the loader works on both.
         os_path = getattr(os, "path", None)
@@ -102,7 +103,7 @@ def load_drivers_for_topology(
             else:
                 path_join = _simple_path_join
         if isdir is None:
-            isdir = lambda p: _os_isdir(p)    # noqa: E731
+            isdir = lambda p: _os_isdir(p)  # noqa: E731
 
     required = topology_device_types(topology)
     loaded = []
@@ -110,14 +111,21 @@ def load_drivers_for_topology(
     still_needed = set(required)
 
     if isdir(drivers_dir):
-        _fast_path(drivers_dir, still_needed, loaded, failed,
-                   isfile=isfile, path_join=path_join)
+        _fast_path(drivers_dir, still_needed, loaded, failed, isfile=isfile, path_join=path_join)
         if still_needed:
             # Skip any path we already opened (success or failure) so the scan
             # doesn't re-attempt a file that just failed its build.
             already = {p for p, _ in loaded} | {p for p, _ in failed}
-            _scan_fallback(drivers_dir, still_needed, already, loaded, failed,
-                           listdir=listdir, isfile=isfile, path_join=path_join)
+            _scan_fallback(
+                drivers_dir,
+                still_needed,
+                already,
+                loaded,
+                failed,
+                listdir=listdir,
+                isfile=isfile,
+                path_join=path_join,
+            )
 
     for path in extra_paths:
         try:
@@ -157,8 +165,9 @@ def _fast_path(drivers_dir, still_needed, loaded, failed, isfile, path_join):
         still_needed.discard(drv.name)
 
 
-def _scan_fallback(drivers_dir, still_needed, already_loaded_paths,
-                   loaded, failed, listdir, isfile, path_join):
+def _scan_fallback(
+    drivers_dir, still_needed, already_loaded_paths, loaded, failed, listdir, isfile, path_join
+):
     """One pass through ``drivers_dir``: parse JSON, build only matches."""
     for path in _list_json_files(drivers_dir, listdir, isfile, path_join):
         if not still_needed:
@@ -202,11 +211,12 @@ def _simple_path_join(a: str, b: str) -> str:
 def _os_isfile(path: str) -> bool:
     try:
         import os
+
         os_path = getattr(os, "path", None)
         if os_path is not None and hasattr(os_path, "isfile"):
             return os_path.isfile(path)
         mode = os.stat(path)[0]
-        return (mode & 0x8000) != 0   # S_IFREG
+        return (mode & 0x8000) != 0  # S_IFREG
     except OSError:
         return False
 
@@ -214,11 +224,12 @@ def _os_isfile(path: str) -> bool:
 def _os_isdir(path: str) -> bool:
     try:
         import os
+
         os_path = getattr(os, "path", None)
         if os_path is not None and hasattr(os_path, "isdir"):
             return os_path.isdir(path)
         mode = os.stat(path)[0]
-        return (mode & 0x4000) != 0   # S_IFDIR
+        return (mode & 0x4000) != 0  # S_IFDIR
     except OSError:
         return False
 

@@ -9,6 +9,7 @@ from tests._framework import assert_equal, assert_false, assert_raises, assert_t
 
 # --- looks_like_expression --------------------------------------------------
 
+
 def test_looks_like_expression_detects_at_refs():
     assert_true(looks_like_expression("@x > 0"))
 
@@ -29,6 +30,7 @@ def test_looks_like_expression_false_for_non_strings():
 
 
 # --- compile + eval --------------------------------------------------------
+
 
 def test_eval_simple_constant():
     code = compile_expression("42")
@@ -55,10 +57,8 @@ def test_eval_bare_name_missing_returns_none_same_as_at_ref():
 
 def test_eval_at_and_bare_forms_are_interchangeable():
     # Same expression written in both styles should produce the same result.
-    a = eval_expression(compile_expression("@pm_v1 + @pm_v2"),
-                        {"pm_v1": 100, "pm_v2": 23})
-    b = eval_expression(compile_expression("pm_v1 + pm_v2"),
-                        {"pm_v1": 100, "pm_v2": 23})
+    a = eval_expression(compile_expression("@pm_v1 + @pm_v2"), {"pm_v1": 100, "pm_v2": 23})
+    b = eval_expression(compile_expression("pm_v1 + pm_v2"), {"pm_v1": 100, "pm_v2": 23})
     assert_equal(a, b)
     assert_equal(a, 123)
 
@@ -163,6 +163,7 @@ def test_eval_whitelisted_helpers_available():
 
 # --- safety ----------------------------------------------------------------
 
+
 def test_builtins_are_restricted():
     # __import__ must not return a usable module. On CPython the empty
     # ``__builtins__`` dict means ``__import__`` is unbound -> NameError. On
@@ -194,6 +195,7 @@ def test_open_is_unavailable():
 
 
 # --- error handling --------------------------------------------------------
+
 
 def test_compile_rejects_syntax_error():
     assert_raises(SyntaxError, compile_expression, "1 + + ")

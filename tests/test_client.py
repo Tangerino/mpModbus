@@ -23,13 +23,13 @@ class StubTransport(Transport):
 
 async def test_read_holding_registers_decodes_body():
     # Body for read response = byte_count + data
-    transport = StubTransport(b"\x04\x00\x0A\x01\x02")
+    transport = StubTransport(b"\x04\x00\x0a\x01\x02")
     client = ModbusClient(transport, slave_addr=0x11)
     regs = await client.read_holding_registers(0x006B, 2)
     assert_equal(regs, [0x000A, 0x0102])
     slave, pdu, timeout = transport.calls[0]
     assert_equal(slave, 0x11)
-    assert_equal(pdu, b"\x03\x00\x6B\x00\x02")
+    assert_equal(pdu, b"\x03\x00\x6b\x00\x02")
 
 
 async def test_per_call_slave_overrides_default():
@@ -42,7 +42,7 @@ async def test_per_call_slave_overrides_default():
 
 async def test_read_coils_decodes_to_bools():
     # Spec example: read 19 coils returning 0xCD 0x6B 0x05
-    transport = StubTransport(b"\x03\xCD\x6B\x05")
+    transport = StubTransport(b"\x03\xcd\x6b\x05")
     client = ModbusClient(transport)
     bits = await client.read_coils(0, 19)
     assert_equal(len(bits), 19)
@@ -58,7 +58,7 @@ async def test_write_single_register_returns_true_on_echo():
 
 
 async def test_write_single_coil_validates_value_echo():
-    transport = StubTransport(b"\x00\xAC\xFF\x00")
+    transport = StubTransport(b"\x00\xac\xff\x00")
     client = ModbusClient(transport)
     assert_true(await client.write_single_coil(0x00AC, True))
 
@@ -78,7 +78,7 @@ async def test_write_multiple_returns_false_on_mismatch():
 
 async def test_signed_register_round_trip():
     # body: byte_count=2, then 0xFF 0xFF (signed -1)
-    transport = StubTransport(b"\x02\xFF\xFF")
+    transport = StubTransport(b"\x02\xff\xff")
     client = ModbusClient(transport)
     regs = await client.read_holding_registers(0, 1, signed=True)
     assert_equal(regs, [-1])

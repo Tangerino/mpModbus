@@ -17,6 +17,7 @@ from tests._framework import assert_equal, assert_in, assert_true
 # In-memory filesystem shim
 # ---------------------------------------------------------------------------
 
+
 class _FakeFS:
     """Maps absolute-ish paths to file contents; supports directory listings."""
 
@@ -69,29 +70,34 @@ def _restore(monkeypatches):
 # Topology helper
 # ---------------------------------------------------------------------------
 
+
 def _topology(device_types):
-    return Topology.from_list([
-        {
-            "name": "tcp://stub",
-            "devices": [
-                {"node": i + 1, "name": "d{}".format(i), "type": t,
-                 "polling_interval": 1.0}
-                for i, t in enumerate(device_types)
-            ],
-        }
-    ])
+    return Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {"node": i + 1, "name": "d{}".format(i), "type": t, "polling_interval": 1.0}
+                    for i, t in enumerate(device_types)
+                ],
+            }
+        ]
+    )
 
 
 def _driver_json(name, frames=None):
-    return json.dumps({
-        "name": name,
-        "frames": frames or [],
-    })
+    return json.dumps(
+        {
+            "name": name,
+            "frames": frames or [],
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
 # Basic helpers
 # ---------------------------------------------------------------------------
+
 
 def test_topology_device_types_returns_set_of_types():
     topo = _topology(["A", "B", "A"])  # duplicates collapse
@@ -102,20 +108,26 @@ def test_topology_device_types_returns_set_of_types():
 # Fast path
 # ---------------------------------------------------------------------------
 
+
 def test_fast_path_loads_only_the_matching_file():
-    fs = _FakeFS({
-        "/drv/": ["A.json", "B.json", "UNRELATED.json"],
-        "/drv/A.json": _driver_json("A"),
-        "/drv/B.json": _driver_json("B"),
-        "/drv/UNRELATED.json": _driver_json("UNRELATED"),
-    })
+    fs = _FakeFS(
+        {
+            "/drv/": ["A.json", "B.json", "UNRELATED.json"],
+            "/drv/A.json": _driver_json("A"),
+            "/drv/B.json": _driver_json("B"),
+            "/drv/UNRELATED.json": _driver_json("UNRELATED"),
+        }
+    )
     monkey = []
     _install_open(fs, monkey)
     try:
         registry, loaded, failed, unresolved = load_drivers_for_topology(
-            "/drv", _topology(["A"]),
-            listdir=fs.listdir, isfile=fs.isfile,
-            isdir=fs.isdir, path_join=fs.path_join,
+            "/drv",
+            _topology(["A"]),
+            listdir=fs.listdir,
+            isfile=fs.isfile,
+            isdir=fs.isdir,
+            path_join=fs.path_join,
         )
     finally:
         _restore(monkey)
@@ -130,18 +142,23 @@ def test_fast_path_loads_only_the_matching_file():
 def test_fast_path_skips_file_whose_internal_name_mismatches():
     # File is named "A.json" but declares name "something_else". The fast
     # path must skip it and let the scan find the real match.
-    fs = _FakeFS({
-        "/drv/": ["A.json", "real-A.json"],
-        "/drv/A.json": _driver_json("something_else"),
-        "/drv/real-A.json": _driver_json("A"),
-    })
+    fs = _FakeFS(
+        {
+            "/drv/": ["A.json", "real-A.json"],
+            "/drv/A.json": _driver_json("something_else"),
+            "/drv/real-A.json": _driver_json("A"),
+        }
+    )
     monkey = []
     _install_open(fs, monkey)
     try:
         registry, loaded, failed, unresolved = load_drivers_for_topology(
-            "/drv", _topology(["A"]),
-            listdir=fs.listdir, isfile=fs.isfile,
-            isdir=fs.isdir, path_join=fs.path_join,
+            "/drv",
+            _topology(["A"]),
+            listdir=fs.listdir,
+            isfile=fs.isfile,
+            isdir=fs.isdir,
+            path_join=fs.path_join,
         )
     finally:
         _restore(monkey)
@@ -155,19 +172,25 @@ def test_fast_path_skips_file_whose_internal_name_mismatches():
 # Scan fallback
 # ---------------------------------------------------------------------------
 
+
 def test_scan_finds_driver_when_filename_does_not_match():
-    fs = _FakeFS({
-        "/drv/": ["TANG.json", "OTHER.json"],
-        "/drv/TANG.json": _driver_json("CONEXTRL"),
-        "/drv/OTHER.json": _driver_json("OTHER"),
-    })
+    fs = _FakeFS(
+        {
+            "/drv/": ["TANG.json", "OTHER.json"],
+            "/drv/TANG.json": _driver_json("CONEXTRL"),
+            "/drv/OTHER.json": _driver_json("OTHER"),
+        }
+    )
     monkey = []
     _install_open(fs, monkey)
     try:
         registry, loaded, failed, unresolved = load_drivers_for_topology(
-            "/drv", _topology(["CONEXTRL"]),
-            listdir=fs.listdir, isfile=fs.isfile,
-            isdir=fs.isdir, path_join=fs.path_join,
+            "/drv",
+            _topology(["CONEXTRL"]),
+            listdir=fs.listdir,
+            isfile=fs.isfile,
+            isdir=fs.isdir,
+            path_join=fs.path_join,
         )
     finally:
         _restore(monkey)
@@ -182,26 +205,38 @@ def test_scan_does_not_build_drivers_for_non_matching_files():
     # this by checking that the file with a broken `from_dict` payload (an
     # unknown format) is happily skipped without surfacing as "failed",
     # because its name isn't one we need.
-    fs = _FakeFS({
-        "/drv/": ["TANG.json", "BROKEN.json"],
-        "/drv/TANG.json": _driver_json("CONEXTRL"),
-        "/drv/BROKEN.json": json.dumps({
-            "name": "BROKEN",
-            "frames": [{
-                "name": "f", "function": 3,
-                "start_register": 0, "register_count": 1,
-                "maps": [{"register": 0, "format": "this-format-does-not-exist",
-                          "name": "x"}],
-            }],
-        }),
-    })
+    fs = _FakeFS(
+        {
+            "/drv/": ["TANG.json", "BROKEN.json"],
+            "/drv/TANG.json": _driver_json("CONEXTRL"),
+            "/drv/BROKEN.json": json.dumps(
+                {
+                    "name": "BROKEN",
+                    "frames": [
+                        {
+                            "name": "f",
+                            "function": 3,
+                            "start_register": 0,
+                            "register_count": 1,
+                            "maps": [
+                                {"register": 0, "format": "this-format-does-not-exist", "name": "x"}
+                            ],
+                        }
+                    ],
+                }
+            ),
+        }
+    )
     monkey = []
     _install_open(fs, monkey)
     try:
         registry, loaded, failed, unresolved = load_drivers_for_topology(
-            "/drv", _topology(["CONEXTRL"]),
-            listdir=fs.listdir, isfile=fs.isfile,
-            isdir=fs.isdir, path_join=fs.path_join,
+            "/drv",
+            _topology(["CONEXTRL"]),
+            listdir=fs.listdir,
+            isfile=fs.isfile,
+            isdir=fs.isdir,
+            path_join=fs.path_join,
         )
     finally:
         _restore(monkey)
@@ -216,18 +251,24 @@ def test_scan_does_not_build_drivers_for_non_matching_files():
 # Unresolved types
 # ---------------------------------------------------------------------------
 
+
 def test_unresolved_lists_missing_types_sorted():
-    fs = _FakeFS({
-        "/drv/": ["A.json"],
-        "/drv/A.json": _driver_json("A"),
-    })
+    fs = _FakeFS(
+        {
+            "/drv/": ["A.json"],
+            "/drv/A.json": _driver_json("A"),
+        }
+    )
     monkey = []
     _install_open(fs, monkey)
     try:
         registry, loaded, failed, unresolved = load_drivers_for_topology(
-            "/drv", _topology(["A", "Z", "M"]),
-            listdir=fs.listdir, isfile=fs.isfile,
-            isdir=fs.isdir, path_join=fs.path_join,
+            "/drv",
+            _topology(["A", "Z", "M"]),
+            listdir=fs.listdir,
+            isfile=fs.isfile,
+            isdir=fs.isdir,
+            path_join=fs.path_join,
         )
     finally:
         _restore(monkey)
@@ -239,20 +280,26 @@ def test_unresolved_lists_missing_types_sorted():
 # Extras and failure reporting
 # ---------------------------------------------------------------------------
 
+
 def test_extra_paths_are_always_loaded():
-    fs = _FakeFS({
-        "/drv/": ["A.json"],
-        "/drv/A.json": _driver_json("A"),
-        "/extra/custom.json": _driver_json("CUSTOM"),
-    })
+    fs = _FakeFS(
+        {
+            "/drv/": ["A.json"],
+            "/drv/A.json": _driver_json("A"),
+            "/extra/custom.json": _driver_json("CUSTOM"),
+        }
+    )
     monkey = []
     _install_open(fs, monkey)
     try:
         registry, loaded, failed, unresolved = load_drivers_for_topology(
-            "/drv", _topology(["A"]),
+            "/drv",
+            _topology(["A"]),
             extra_paths=["/extra/custom.json"],
-            listdir=fs.listdir, isfile=fs.isfile,
-            isdir=fs.isdir, path_join=fs.path_join,
+            listdir=fs.listdir,
+            isfile=fs.isfile,
+            isdir=fs.isdir,
+            path_join=fs.path_join,
         )
     finally:
         _restore(monkey)
@@ -267,33 +314,45 @@ def test_simple_path_join_behaves_like_os_path_join():
     # ``os.path`` is not available. Must handle trailing-slash / absolute-b /
     # empty-a correctly.
     from mpmodbus.loader import _simple_path_join
+
     assert_equal(_simple_path_join("a", "b"), "a/b")
     assert_equal(_simple_path_join("a/", "b"), "a/b")
-    assert_equal(_simple_path_join("a", "/b"), "/b")    # absolute right side
+    assert_equal(_simple_path_join("a", "/b"), "/b")  # absolute right side
     assert_equal(_simple_path_join("", "b"), "b")
     assert_equal(_simple_path_join("/root", "child"), "/root/child")
     assert_equal(_simple_path_join("/root/", "child"), "/root/child")
 
 
 def test_failed_build_of_matching_driver_is_reported():
-    fs = _FakeFS({
-        "/drv/": ["A.json"],
-        "/drv/A.json": json.dumps({
-            "name": "A",
-            "frames": [{
-                "name": "f", "function": 3,
-                "start_register": 0, "register_count": 1,
-                "maps": [{"register": 0, "format": "bogus-format", "name": "x"}],
-            }],
-        }),
-    })
+    fs = _FakeFS(
+        {
+            "/drv/": ["A.json"],
+            "/drv/A.json": json.dumps(
+                {
+                    "name": "A",
+                    "frames": [
+                        {
+                            "name": "f",
+                            "function": 3,
+                            "start_register": 0,
+                            "register_count": 1,
+                            "maps": [{"register": 0, "format": "bogus-format", "name": "x"}],
+                        }
+                    ],
+                }
+            ),
+        }
+    )
     monkey = []
     _install_open(fs, monkey)
     try:
         registry, loaded, failed, unresolved = load_drivers_for_topology(
-            "/drv", _topology(["A"]),
-            listdir=fs.listdir, isfile=fs.isfile,
-            isdir=fs.isdir, path_join=fs.path_join,
+            "/drv",
+            _topology(["A"]),
+            listdir=fs.listdir,
+            isfile=fs.isfile,
+            isdir=fs.isdir,
+            path_join=fs.path_join,
         )
     finally:
         _restore(monkey)

@@ -15,16 +15,12 @@ def _fmt(v):
 
 def assert_equal(actual, expected, msg=None):
     if actual != expected:
-        raise AssertionError(
-            msg or "expected {}, got {}".format(_fmt(expected), _fmt(actual))
-        )
+        raise AssertionError(msg or "expected {}, got {}".format(_fmt(expected), _fmt(actual)))
 
 
 def assert_not_equal(actual, expected, msg=None):
     if actual == expected:
-        raise AssertionError(
-            msg or "expected != {}, got {}".format(_fmt(expected), _fmt(actual))
-        )
+        raise AssertionError(msg or "expected != {}, got {}".format(_fmt(expected), _fmt(actual)))
 
 
 def assert_true(x, msg=None):
@@ -49,9 +45,7 @@ def assert_is_none(x, msg=None):
 
 def assert_in(needle, haystack, msg=None):
     if needle not in haystack:
-        raise AssertionError(
-            msg or "{} not in {}".format(_fmt(needle), _fmt(haystack))
-        )
+        raise AssertionError(msg or "{} not in {}".format(_fmt(needle), _fmt(haystack)))
 
 
 class _Raises:
@@ -64,9 +58,7 @@ class _Raises:
 
     def __exit__(self, exc_type, exc, tb):
         if exc_type is None:
-            raise AssertionError(
-                "expected {} to be raised".format(self.exc_type.__name__)
-            )
+            raise AssertionError("expected {} to be raised".format(self.exc_type.__name__))
         if not issubclass(exc_type, self.exc_type):
             return False
         self.exception = exc
@@ -85,9 +77,7 @@ def assert_raises(exc_type, fn=None, *args, **kwargs):
         return
     except Exception as e:
         raise AssertionError(
-            "expected {}, raised {}: {}".format(
-                exc_type.__name__, type(e).__name__, e
-            )
+            "expected {}, raised {}: {}".format(exc_type.__name__, type(e).__name__, e)
         ) from e
     raise AssertionError("expected {} to be raised".format(exc_type.__name__))
 
@@ -102,6 +92,7 @@ def _run_one(fn):
     result = fn()
     if _is_coro(result):
         import asyncio
+
         asyncio.run(result)
 
 

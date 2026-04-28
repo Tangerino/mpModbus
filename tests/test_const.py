@@ -19,9 +19,14 @@ def test_error_offset_is_high_bit():
 
 def test_exception_codes_are_unique():
     codes = [
-        C.ILLEGAL_FUNCTION, C.ILLEGAL_DATA_ADDRESS, C.ILLEGAL_DATA_VALUE,
-        C.SERVER_DEVICE_FAILURE, C.ACKNOWLEDGE, C.SERVER_DEVICE_BUSY,
-        C.MEMORY_PARITY_ERROR, C.GATEWAY_PATH_UNAVAILABLE,
+        C.ILLEGAL_FUNCTION,
+        C.ILLEGAL_DATA_ADDRESS,
+        C.ILLEGAL_DATA_VALUE,
+        C.SERVER_DEVICE_FAILURE,
+        C.ACKNOWLEDGE,
+        C.SERVER_DEVICE_BUSY,
+        C.MEMORY_PARITY_ERROR,
+        C.GATEWAY_PATH_UNAVAILABLE,
         C.GATEWAY_TARGET_FAILED,
     ]
     assert_equal(len(codes), len(set(codes)))

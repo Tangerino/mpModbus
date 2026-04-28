@@ -38,6 +38,7 @@ from .expression import eval_expression
 # Static data model
 # ---------------------------------------------------------------------------
 
+
 class Device:
     """A single Modbus slave reachable on its bus.
 
@@ -65,7 +66,7 @@ class Device:
     ):
         self.node = node
         self.name = name
-        self.type = type            # driver name, looked up at runtime
+        self.type = type  # driver name, looked up at runtime
         self.enabled = bool(enabled)
         self.polling_interval = float(polling_interval)
         self.timeout = float(timeout)
@@ -75,9 +76,7 @@ class Device:
         # for breaker cooldown). An explicit number wins -- including ``0``
         # which lets a device opt into "no breaker pause", retrying every
         # poll cycle as soon as the breaker trips.
-        self.pause_after_error = (
-            float(pause_after_error) if pause_after_error is not None else None
-        )
+        self.pause_after_error = float(pause_after_error) if pause_after_error is not None else None
         self.attributes = attributes
         self.verbose = bool(verbose)
         self.token = token
@@ -89,9 +88,7 @@ class Device:
         self.deny = list(deny or [])
 
     def __repr__(self) -> str:
-        return "Device(node={} name={!r} type={})".format(
-            self.node, self.name, self.type
-        )
+        return "Device(node={} name={!r} type={})".format(self.node, self.name, self.type)
 
     @classmethod
     def from_dict(cls, d: dict):
@@ -160,12 +157,14 @@ class Topology:
     @classmethod
     def from_json(cls, text: str):
         import json
+
         return cls.from_list(json.loads(text))
 
 
 # ---------------------------------------------------------------------------
 # Driver registry
 # ---------------------------------------------------------------------------
+
 
 class DriverRegistry:
     def __init__(self):
@@ -185,6 +184,7 @@ class DriverRegistry:
 # Polling
 # ---------------------------------------------------------------------------
 
+
 class CommState:
     """Communication states for a device.
 
@@ -193,6 +193,7 @@ class CommState:
     * ``OFFLINE`` -- circuit breaker tripped; device is parked for
       ``error_skip_seconds``.
     """
+
     UNKNOWN = 0
     ONLINE = 1
     OFFLINE = 2
@@ -219,8 +220,8 @@ class _MapRuntime:
     ``accumulator`` is the aggregation accumulator chosen by the map's ``agg``
     code; fed on every read, used as the emitted value on persist.
     """
-    __slots__ = ("last_persisted_value", "has_persisted",
-                 "next_window_end_ts", "accumulator")
+
+    __slots__ = ("last_persisted_value", "has_persisted", "next_window_end_ts", "accumulator")
 
     def __init__(self, map_):
         self.last_persisted_value = None
@@ -232,6 +233,7 @@ class _MapRuntime:
 class _DeviceRuntime:
     """Per-device state: last-read values (for expression evaluation) and the
     map-level runtime states keyed by ``Map.name``."""
+
     __slots__ = ("vars", "maps")
 
     def __init__(self):
@@ -248,8 +250,15 @@ class _DeviceRuntime:
 
 class _DeviceState:
     """Per-device runtime state carried across poll cycles."""
-    __slots__ = ("device", "next_due_ms", "consecutive_errors",
-                 "skip_until_ms", "runtime", "comm_state")
+
+    __slots__ = (
+        "device",
+        "next_due_ms",
+        "consecutive_errors",
+        "skip_until_ms",
+        "runtime",
+        "comm_state",
+    )
 
     def __init__(self, device):
         self.device = device
@@ -375,6 +384,7 @@ class Collector:
         self.verbose = int(verbose)
         if clock is None:
             import time
+
             clock = time.time
         self._clock = clock
         self.tick_ms = tick_ms
@@ -390,11 +400,11 @@ class Collector:
         # Runtime counters exposed via :meth:`metrics`. Live dict -- callers
         # that want a stable snapshot should deep-copy it.
         self._metrics = {
-            "buses": {},    # url -> {opens, open_failures, reconnects}
+            "buses": {},  # url -> {opens, open_failures, reconnects}
             "devices": {},  # name -> {polls, successes, errors, last_ms,
-                            #          state_transitions}
-            "frames": {},   # "device.frame" -> {reads, read_errors,
-                            #   decode_errors, total_read_ms, last_read_ms}
+            #          state_transitions}
+            "frames": {},  # "device.frame" -> {reads, read_errors,
+            #   decode_errors, total_read_ms, last_read_ms}
             "writes": {"submitted": 0, "ok": 0, "failed": 0},
         }
 
@@ -428,8 +438,13 @@ class Collector:
     def _device_stats(self, name: str) -> dict:
         s = self._metrics["devices"].get(name)
         if s is None:
-            s = {"polls": 0, "successes": 0, "errors": 0,
-                 "last_duration_ms": 0, "state_transitions": 0}
+            s = {
+                "polls": 0,
+                "successes": 0,
+                "errors": 0,
+                "last_duration_ms": 0,
+                "state_transitions": 0,
+            }
             self._metrics["devices"][name] = s
         return s
 
@@ -437,8 +452,13 @@ class Collector:
         key = "{}.{}".format(device_name, frame_name)
         s = self._metrics["frames"].get(key)
         if s is None:
-            s = {"reads": 0, "read_errors": 0, "decode_errors": 0,
-                 "last_read_ms": 0, "total_read_ms": 0}
+            s = {
+                "reads": 0,
+                "read_errors": 0,
+                "decode_errors": 0,
+                "last_read_ms": 0,
+                "total_read_ms": 0,
+            }
             self._metrics["frames"][key] = s
         return s
 
@@ -458,13 +478,16 @@ class Collector:
 
     async def start(self) -> None:
         import asyncio
+
         self._stop = False
         enabled_buses = [b for b in self.topology.buses if b.enabled]
-        total_devices = sum(
-            len([d for d in b.devices if d.enabled]) for b in enabled_buses
+        total_devices = sum(len([d for d in b.devices if d.enabled]) for b in enabled_buses)
+        self._emit(
+            1,
+            "Collector starting: {} bus(es), {} device(s)".format(
+                len(enabled_buses), total_devices
+            ),
         )
-        self._emit(1, "Collector starting: {} bus(es), {} device(s)".format(
-            len(enabled_buses), total_devices))
         for bus in enabled_buses:
             self._bus_writes.setdefault(bus.url, [])
             task = asyncio.create_task(self._run_bus(bus))
@@ -485,15 +508,13 @@ class Collector:
                 req = queue.pop(0)
                 if not req["_done"]:
                     req["_done"] = True
-                    req["_exception"] = ModbusConnectionError(
-                        "collector stopped")
+                    req["_exception"] = ModbusConnectionError("collector stopped")
                     req["_event"].set()
         self._bus_writes = {}
 
     # ---- public write API --------------------------------------------------
 
-    def submit_write(self, device, function_code: int, register: int, value,
-                     timeout_ms=None):
+    def submit_write(self, device, function_code: int, register: int, value, timeout_ms=None):
         """Queue a write operation against ``device`` to be executed between
         polls on that device's bus.
 
@@ -512,16 +533,15 @@ class Collector:
         Must be called after :meth:`start` (otherwise the bus has no queue).
         """
         import asyncio
+
         bus = self._find_bus_for_device(device)
         if bus is None:
             raise ValueError(
-                "device {!r} is not part of this topology".format(
-                    getattr(device, "name", device))
+                "device {!r} is not part of this topology".format(getattr(device, "name", device))
             )
         queue = self._bus_writes.get(bus.url)
         if queue is None:
-            raise RuntimeError(
-                "collector is not running; call start() first")
+            raise RuntimeError("collector is not running; call start() first")
         # Event + result slots carried *in the request dict* -- no Future-like
         # object involved. The coroutine returned below awaits the Event and
         # reads the stored result/exception. This works natively on both
@@ -573,23 +593,22 @@ class Collector:
         try:
             if fc == 5:
                 result = await client.write_single_coil(
-                    register, value, slave_addr=device.node,
-                    timeout_ms=timeout_ms)
+                    register, value, slave_addr=device.node, timeout_ms=timeout_ms
+                )
             elif fc == 6:
                 result = await client.write_single_register(
-                    register, value, slave_addr=device.node,
-                    timeout_ms=timeout_ms)
+                    register, value, slave_addr=device.node, timeout_ms=timeout_ms
+                )
             elif fc == 15:
                 result = await client.write_multiple_coils(
-                    register, value, slave_addr=device.node,
-                    timeout_ms=timeout_ms)
+                    register, value, slave_addr=device.node, timeout_ms=timeout_ms
+                )
             elif fc == 16:
                 result = await client.write_multiple_registers(
-                    register, value, slave_addr=device.node,
-                    timeout_ms=timeout_ms)
+                    register, value, slave_addr=device.node, timeout_ms=timeout_ms
+                )
             else:
-                raise NotImplementedError(
-                    "write function code {} not supported".format(fc))
+                raise NotImplementedError("write function code {} not supported".format(fc))
             if not req["_done"]:
                 req["_done"] = True
                 req["_result"] = result
@@ -609,16 +628,20 @@ class Collector:
     async def _run_bus(self, bus):
         """Outer loop: open transport, poll devices, reopen on connection loss."""
         states = [_DeviceState(d) for d in bus.devices if d.enabled]
-        device_summary = ", ".join(
-            "{}@{}".format(d.name or "?", d.node) for d in bus.devices if d.enabled
-        ) or "<no devices>"
-        self._emit(1, "bus {}: starting ({} device(s): {})".format(
-            bus.url, len(states), device_summary))
+        device_summary = (
+            ", ".join("{}@{}".format(d.name or "?", d.node) for d in bus.devices if d.enabled)
+            or "<no devices>"
+        )
+        self._emit(
+            1, "bus {}: starting ({} device(s): {})".format(bus.url, len(states), device_summary)
+        )
         backoff_ms = 0
         while not self._stop:
             if backoff_ms:
-                self._emit(1, "bus {}: backing off {:.1f}s before retry".format(
-                    bus.url, backoff_ms / 1000.0))
+                self._emit(
+                    1,
+                    "bus {}: backing off {:.1f}s before retry".format(bus.url, backoff_ms / 1000.0),
+                )
                 await self._sleep_interruptible(backoff_ms)
                 if self._stop:
                     return
@@ -634,8 +657,7 @@ class Collector:
                 transport = self.transport_factory(bus.url)
             except Exception as e:
                 bus_stats["open_failures"] += 1
-                self._emit(1, "bus {}: factory failed: {}: {}".format(
-                    bus.url, type(e).__name__, e))
+                self._emit(1, "bus {}: factory failed: {}: {}".format(bus.url, type(e).__name__, e))
                 if self.on_error is not None:
                     self.on_error(None, None, e)
                 backoff_ms = int(bus.pause_after_error * 1000)
@@ -645,8 +667,7 @@ class Collector:
                 await transport.open()
             except Exception as e:
                 bus_stats["open_failures"] += 1
-                self._emit(1, "bus {}: open failed: {}: {}".format(
-                    bus.url, type(e).__name__, e))
+                self._emit(1, "bus {}: open failed: {}: {}".format(bus.url, type(e).__name__, e))
                 if self.on_error is not None:
                     self.on_error(None, None, e)
                 backoff_ms = int(bus.pause_after_error * 1000)
@@ -666,8 +687,12 @@ class Collector:
 
             if connection_lost is not None and not self._stop:
                 self._bus_stats(bus.url)["reconnects"] += 1
-                self._emit(1, "bus {}: connection lost ({}: {}); will reconnect".format(
-                    bus.url, type(connection_lost).__name__, connection_lost))
+                self._emit(
+                    1,
+                    "bus {}: connection lost ({}: {}); will reconnect".format(
+                        bus.url, type(connection_lost).__name__, connection_lost
+                    ),
+                )
                 if self.on_error is not None:
                     self.on_error(None, None, connection_lost)
                 backoff_ms = int(bus.pause_after_error * 1000)
@@ -704,9 +729,7 @@ class Collector:
                     return exc
                 # Schedule next attempt regardless of success; the cool-down
                 # (if any) is enforced via skip_until_ms above.
-                st.next_due_ms = ticks_ms() + int(
-                    st.device.polling_interval * 1000
-                )
+                st.next_due_ms = ticks_ms() + int(st.device.polling_interval * 1000)
                 if st.device.pause:
                     await sleep_ms(int(st.device.pause * 1000))
             # Drain any queued writes between poll rounds. Writes share the
@@ -727,9 +750,9 @@ class Collector:
         device = state.device
         driver = self.driver_registry.get(device.type)
         if driver is None:
-            self._record_error(state, None, ValueError(
-                "no driver registered for type {!r}".format(device.type)
-            ))
+            self._record_error(
+                state, None, ValueError("no driver registered for type {!r}".format(device.type))
+            )
             return
 
         # Expression context for this poll cycle. ``vars`` is mutated as each
@@ -789,8 +812,7 @@ class Collector:
             recovered = state.comm_state == CommState.OFFLINE
             self._transition_state(state, CommState.ONLINE)
             if recovered:
-                self._emit(1, "device {}: recovered, ONLINE".format(
-                    state.device.name))
+                self._emit(1, "device {}: recovered, ONLINE".format(state.device.name))
 
     # ---- persist pipeline --------------------------------------------------
 
@@ -832,8 +854,7 @@ class Collector:
             # Min/max gate checks the *aggregated* value (what would
             # actually be emitted), not the raw latest read.
             agg_value = map_rt.accumulator.current()
-            if (isinstance(agg_value, (int, float))
-                    and not isinstance(agg_value, bool)):
+            if isinstance(agg_value, (int, float)) and not isinstance(agg_value, bool):
                 if m.minimum is not None and agg_value < m.minimum:
                     continue
                 if m.maximum is not None and agg_value > m.maximum:
@@ -862,12 +883,15 @@ class Collector:
         if map_.persist_expr is None:
             return map_.persist
         raw = eval_expression(
-            map_.persist_expr, variables, extras={"topo": topo or {}},
+            map_.persist_expr,
+            variables,
+            extras={"topo": topo or {}},
         )
         if isinstance(raw, int):
             return raw
         if isinstance(raw, str):
             from .driver import parse_persist
+
             return parse_persist(raw)
         return Persist.NEVER
 
@@ -910,9 +934,7 @@ class Collector:
             if map_rt.next_window_end_ts is None:
                 # First time we see this map: schedule its first emit at the
                 # next wall-clock boundary strictly after ``ts``.
-                map_rt.next_window_end_ts = _next_wall_clock_boundary(
-                    ts, period_s
-                )
+                map_rt.next_window_end_ts = _next_wall_clock_boundary(ts, period_s)
                 return None
             if ts < map_rt.next_window_end_ts:
                 return None
@@ -947,10 +969,15 @@ class Collector:
         device = state.device
         wire_start = frame.start_register - driver.offset
         if wire_start < 0:
-            self._record_error(state, frame, ValueError(
-                "frame {!r}: start_register {} minus driver offset {} is "
-                "negative".format(frame.name, frame.start_register, driver.offset)
-            ))
+            self._record_error(
+                state,
+                frame,
+                ValueError(
+                    "frame {!r}: start_register {} minus driver offset {} is negative".format(
+                        frame.name, frame.start_register, driver.offset
+                    )
+                ),
+            )
             return None
         attempts = 1 + max(0, device.retries)
         timeout_ms = int(device.timeout * 1000)
@@ -971,9 +998,7 @@ class Collector:
                         slave_addr=device.node,
                         timeout_ms=timeout_ms,
                     )
-                raise NotImplementedError(
-                    "frame function {} not supported".format(frame.function)
-                )
+                raise NotImplementedError("frame function {} not supported".format(frame.function))
             except ModbusConnectionError:
                 raise
             except Exception as e:
@@ -991,10 +1016,7 @@ class Collector:
     def _record_error(self, state, frame, exc):
         if state is not None:
             state.consecutive_errors += 1
-            if (
-                self.error_threshold > 0
-                and state.consecutive_errors >= self.error_threshold
-            ):
+            if self.error_threshold > 0 and state.consecutive_errors >= self.error_threshold:
                 # The breaker cooldown is per-device when the topology sets
                 # ``device.pause_after_error``; otherwise the Collector-wide
                 # ``error_skip_seconds`` is used. A device that explicitly
@@ -1006,11 +1028,12 @@ class Collector:
                 first_trip = state.comm_state != CommState.OFFLINE
                 self._transition_state(state, CommState.OFFLINE)
                 if first_trip:
-                    self._emit(1,
-                        "device {}: breaker tripped after {} errors, "
-                        "cooldown {:.1f}s".format(
-                            state.device.name, state.consecutive_errors,
-                            cooldown_s))
+                    self._emit(
+                        1,
+                        "device {}: breaker tripped after {} errors, cooldown {:.1f}s".format(
+                            state.device.name, state.consecutive_errors, cooldown_s
+                        ),
+                    )
         if self.on_error is not None:
             device = state.device if state is not None else None
             self.on_error(device, frame, exc)

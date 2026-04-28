@@ -46,6 +46,7 @@ TOPOLOGY_CPYTHON = "config/topologies/topology_mac.json"
 # Print callbacks (identical on both platforms)
 # ---------------------------------------------------------------------------
 
+
 def _fmt_time(ts=None) -> str:
     """``HH:MM:SS`` from a unix timestamp (defaults to now). ``strftime``
     isn't on every MicroPython port, so format the tuple by hand."""
@@ -96,32 +97,55 @@ def on_persist(device, frame, entries: list, ts: float) -> None:
     # Use the cycle's ``ts`` for the header so the line groups with the
     # per-entry ``emit_ts`` rows below it (they were all decided in the
     # same persist pass).
-    print("[{}] PERSIST {}  {}  ({} entr{})".format(
-        _fmt_time(ts), device.name, frame.name, n,
-        "y" if n == 1 else "ies",
-    ))
+    print(
+        "[{}] PERSIST {}  {}  ({} entr{})".format(
+            _fmt_time(ts),
+            device.name,
+            frame.name,
+            n,
+            "y" if n == 1 else "ies",
+        )
+    )
     # Build the row format string from the column-width constants. ``%`` is
     # used here only to splice ints into a format spec; everything else in
     # the codebase uses ``.format()`` (broader MicroPython compatibility).
     fmt = "    {:<%d}  {:<%d}  {:>%d}  {:<%d}  {}" % (  # noqa: UP031
-        _COL_TS, _COL_NAME, _COL_VALUE, _COL_UNIT,
+        _COL_TS,
+        _COL_NAME,
+        _COL_VALUE,
+        _COL_UNIT,
     )
     print(fmt.format("time", "name", "value", "unit", "reason"))
-    print(fmt.format(
-        "-" * _COL_TS, "-" * _COL_NAME, "-" * _COL_VALUE,
-        "-" * _COL_UNIT, "-" * 12,
-    ))
+    print(
+        fmt.format(
+            "-" * _COL_TS,
+            "-" * _COL_NAME,
+            "-" * _COL_VALUE,
+            "-" * _COL_UNIT,
+            "-" * 12,
+        )
+    )
     for m, value, emit_ts, reason in entries:
-        print(fmt.format(
-            _fmt_time(emit_ts), m.name, _fmt(value),
-            m.unit_symbol or "", reason,
-        ))
+        print(
+            fmt.format(
+                _fmt_time(emit_ts),
+                m.name,
+                _fmt(value),
+                m.unit_symbol or "",
+                reason,
+            )
+        )
 
 
 def on_state_change(device, old: int, new: int) -> None:
-    print("[{}] STATE   {}  {} -> {}".format(
-        _now(), device.name, comm_state_name(old), comm_state_name(new),
-    ))
+    print(
+        "[{}] STATE   {}  {} -> {}".format(
+            _now(),
+            device.name,
+            comm_state_name(old),
+            comm_state_name(new),
+        )
+    )
 
 
 def on_error(device, frame, exc) -> None:
@@ -134,14 +158,21 @@ def on_error(device, frame, exc) -> None:
     which is informative enough to debug without flooding the console."""
     who = device.name if device is not None else "<bus>"
     what = frame.name if frame is not None else "-"
-    print("[{}] ERR     {}  {}  {}: {}".format(
-        _now(), who, what, type(exc).__name__, exc,
-    ))
+    print(
+        "[{}] ERR     {}  {}  {}: {}".format(
+            _now(),
+            who,
+            what,
+            type(exc).__name__,
+            exc,
+        )
+    )
 
 
 # ---------------------------------------------------------------------------
 # MicroPython-only network bootstrap
 # ---------------------------------------------------------------------------
+
 
 def setup_network_micropython() -> None:
     """Bring Wi-Fi up from ``secrets.py`` and (optionally) sync NTP.
@@ -161,6 +192,7 @@ def setup_network_micropython() -> None:
         print("note: secrets.WIFI_SSID not set; skipping Wi-Fi")
     else:
         import network
+
         wlan = network.WLAN(network.STA_IF)
         wlan.active(True)
         if not wlan.isconnected():
@@ -177,13 +209,17 @@ def setup_network_micropython() -> None:
     if getattr(secrets, "SYNC_NTP", True):
         try:
             import ntptime
+
             host = getattr(secrets, "NTP_HOST", None)
             if host:
                 ntptime.host = host
             ntptime.settime()
             t = time.localtime()
-            print("ntp: {:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d} UTC".format(
-                t[0], t[1], t[2], t[3], t[4], t[5]))
+            print(
+                "ntp: {:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d} UTC".format(
+                    t[0], t[1], t[2], t[3], t[4], t[5]
+                )
+            )
         except Exception as exc:
             print("ntp: skipped (", exc, ")")
 
@@ -191,6 +227,7 @@ def setup_network_micropython() -> None:
 # ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
+
 
 def run() -> None:
     if IS_MICROPYTHON:

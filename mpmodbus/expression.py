@@ -42,20 +42,37 @@ available. Driver JSON is trusted input; treat this as defence-in-depth,
 not a sandbox for hostile sources.
 """
 
-
 # Identifiers that must NOT be rewritten to variable lookups.
 _RESERVED_NAMES = {
     # Python constants / keywords valid in expressions
-    "True", "False", "None",
-    "and", "or", "not", "in", "is",
-    "if", "else", "elif",
-    "for", "while", "lambda",
+    "True",
+    "False",
+    "None",
+    "and",
+    "or",
+    "not",
+    "in",
+    "is",
+    "if",
+    "else",
+    "elif",
+    "for",
+    "while",
+    "lambda",
     # Whitelisted helpers present in _SAFE_GLOBALS
-    "abs", "round", "min", "max",
-    "int", "float", "str", "bool",
-    "len", "sum",
+    "abs",
+    "round",
+    "min",
+    "max",
+    "int",
+    "float",
+    "str",
+    "bool",
+    "len",
+    "sum",
     # Reserved context locals supplied via extras at eval time
-    "value", "topo",
+    "value",
+    "topo",
     # Our rewriter target
     "__vars__",
 }
@@ -95,6 +112,7 @@ def looks_like_expression(value):
 # ---------------------------------------------------------------------------
 # Tokenizer helpers (regex-free so MicroPython's minimal ``re`` isn't needed)
 # ---------------------------------------------------------------------------
+
 
 def _is_ident_start(c):
     # ASCII letters + underscore. Driver JSON doesn't use Unicode identifiers.
@@ -156,6 +174,7 @@ def _end_of_string(source, start):
 # Public API
 # ---------------------------------------------------------------------------
 
+
 def compile_expression(source):
     """Compile an expression string to a code object.
 
@@ -194,7 +213,7 @@ def compile_expression(source):
         # ``@name`` -- explicit variable reference.
         if c == "@" and i + 1 < n and _is_ident_start(source[i + 1]):
             j = _end_of_ident(source, i + 1)
-            name = source[i + 1:j]
+            name = source[i + 1 : j]
             out.append('__vars__.get("{}")'.format(name.lower()))
             i = j
             continue
@@ -204,7 +223,7 @@ def compile_expression(source):
         if c == "." and i + 1 < n and _is_ident_start(source[i + 1]):
             out.append(".")
             j = _end_of_ident(source, i + 1)
-            out.append(source[i + 1:j])
+            out.append(source[i + 1 : j])
             i = j
             continue
 

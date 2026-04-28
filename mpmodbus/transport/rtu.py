@@ -139,14 +139,12 @@ class RTUTransport(Transport):
                 # trip this timer between the first and second chunks of a
                 # long response and we'd return a truncated frame.
                 length_known = (
-                    expected_fc is not None
-                    and _expected_frame_length(buf, expected_fc) is not None
+                    expected_fc is not None and _expected_frame_length(buf, expected_fc) is not None
                 )
                 if (
                     not length_known
                     and last_byte_at is not None
-                    and ticks_diff(ticks_ms(), last_byte_at)
-                    >= self.inter_byte_timeout_ms
+                    and ticks_diff(ticks_ms(), last_byte_at) >= self.inter_byte_timeout_ms
                 ):
                     return bytes(buf)
                 await sleep_ms(2)
@@ -191,19 +189,15 @@ class RTUTransport(Transport):
         if not response:
             raise ModbusTimeoutError("no response from slave {}".format(slave_addr))
         if len(response) < 4:
-            raise ModbusInvalidResponseError(
-                "response too short ({} bytes)".format(len(response))
-            )
+            raise ModbusInvalidResponseError("response too short ({} bytes)".format(len(response)))
         # CRC over everything except the trailing two bytes.
-        recv_crc = response[-C.CRC_LENGTH:]
-        calc_crc = crc16(response[:-C.CRC_LENGTH])
+        recv_crc = response[-C.CRC_LENGTH :]
+        calc_crc = crc16(response[: -C.CRC_LENGTH])
         if recv_crc != calc_crc:
             raise ModbusCRCError("CRC mismatch")
         if response[0] != slave_addr:
             raise ModbusInvalidResponseError(
-                "wrong slave address: got {} expected {}".format(
-                    response[0], slave_addr
-                )
+                "wrong slave address: got {} expected {}".format(response[0], slave_addr)
             )
         rec_fc = response[1]
         if rec_fc == (function_code | C.ERROR_OFFSET):
@@ -212,9 +206,7 @@ class RTUTransport(Transport):
             raise ModbusExceptionResponse(function_code, response[2])
         if rec_fc != function_code:
             raise ModbusInvalidResponseError(
-                "function code mismatch: got {} expected {}".format(
-                    rec_fc, function_code
-                )
+                "function code mismatch: got {} expected {}".format(rec_fc, function_code)
             )
         # Body = response between FC and CRC.
-        return bytes(response[2:-C.CRC_LENGTH])
+        return bytes(response[2 : -C.CRC_LENGTH])

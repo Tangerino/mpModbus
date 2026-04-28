@@ -16,6 +16,7 @@ from . import const as C
 # Request encoders
 # ---------------------------------------------------------------------------
 
+
 def read_coils(starting_address, quantity):
     if not (1 <= quantity <= C.MAX_COILS_PER_READ):
         raise ValueError("read_coils quantity out of range")
@@ -59,9 +60,7 @@ def write_multiple_coils(starting_address, values):
     for i, v in enumerate(values):
         if v:
             packed[i >> 3] |= 1 << (i & 7)
-    header = struct.pack(
-        ">BHHB", C.WRITE_MULTIPLE_COILS, starting_address, quantity, n_bytes
-    )
+    header = struct.pack(">BHHB", C.WRITE_MULTIPLE_COILS, starting_address, quantity, n_bytes)
     return header + bytes(packed)
 
 
@@ -85,6 +84,7 @@ def write_multiple_registers(starting_address, values, signed=False):
 # ---------------------------------------------------------------------------
 # Response decoders
 # ---------------------------------------------------------------------------
+
 
 def parse_bits_response(body, quantity):
     """Decode the data portion of READ_COILS / READ_DISCRETE_INPUTS.
@@ -129,6 +129,7 @@ def parse_write_multiple_response(body):
 # ---------------------------------------------------------------------------
 # Server-side helpers (for building responses, e.g. in the TCP server)
 # ---------------------------------------------------------------------------
+
 
 def encode_exception_response(function_code, exception_code):
     """Build the PDU for a Modbus exception response."""

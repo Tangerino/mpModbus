@@ -18,6 +18,7 @@ def test_unix_time_returns_unix_seconds_on_this_runtime():
     # 2000-01-01), which would fail any year-2020..2050 range check even
     # though the helper's math is correct.
     import time
+
     raw = time.time()
     unix = unix_time()
     if IS_MICROPYTHON:

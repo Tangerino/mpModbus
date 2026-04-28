@@ -17,30 +17,31 @@ from .expression import compile_expression, eval_expression, looks_like_expressi
 # (e.g. ``"float32"`` vs ``"float"``) load unchanged.
 # ---------------------------------------------------------------------------
 
+
 class Format:
     INT16 = 1
     UINT16 = 2
     INT32 = 3
     UINT32 = 4
-    INT32S = 5         # word-swapped int32 (low word first)
-    UINT32S = 6        # word-swapped uint32
+    INT32S = 5  # word-swapped int32 (low word first)
+    UINT32S = 6  # word-swapped uint32
     INT64 = 7
-    INT64S = 8         # word-swapped
+    INT64S = 8  # word-swapped
     UINT64 = 9
-    UINT64S = 10       # word-swapped
-    FLOAT = 11         # IEEE-754 32-bit, big-endian word order
-    FLOATS = 12        # IEEE-754 32-bit, swapped word order
+    UINT64S = 10  # word-swapped
+    FLOAT = 11  # IEEE-754 32-bit, big-endian word order
+    FLOATS = 12  # IEEE-754 32-bit, swapped word order
     STRING = 13
     BOOL = 14
-    DOUBLE = 15        # IEEE-754 64-bit
-    EXPRESSION = 16    # virtual / computed
-    STRING_C = 17      # C-string (null terminated)
+    DOUBLE = 15  # IEEE-754 64-bit
+    EXPRESSION = 16  # virtual / computed
+    STRING_C = 17  # C-string (null terminated)
     # KRON power-meter proprietary encodings. Parseable so driver JSON loads,
     # but decoding is not implemented -- raises NotImplementedError.
-    KRON_3210 = 18     # (f2, f1, f0, exp)
-    KRON_2301 = 19     # (f1, f2, exp, f0)
-    KRON_0123 = 20     # (exp, f0, f1, f2)
-    NATIVE = 21        # raw 16-bit register passthrough
+    KRON_3210 = 18  # (f2, f1, f0, exp)
+    KRON_2301 = 19  # (f1, f2, exp, f0)
+    KRON_0123 = 20  # (exp, f0, f1, f2)
+    NATIVE = 21  # raw 16-bit register passthrough
 
 
 _FORMAT_NAMES = {
@@ -87,12 +88,19 @@ def format_word_count(fmt, string_words=1):
     """Return how many 16-bit words a value of ``fmt`` occupies."""
     if fmt in (Format.INT16, Format.UINT16, Format.BOOL, Format.NATIVE):
         return 1
-    if fmt in (Format.INT32, Format.UINT32, Format.INT32S, Format.UINT32S,
-               Format.FLOAT, Format.FLOATS,
-               Format.KRON_3210, Format.KRON_2301, Format.KRON_0123):
+    if fmt in (
+        Format.INT32,
+        Format.UINT32,
+        Format.INT32S,
+        Format.UINT32S,
+        Format.FLOAT,
+        Format.FLOATS,
+        Format.KRON_3210,
+        Format.KRON_2301,
+        Format.KRON_0123,
+    ):
         return 2
-    if fmt in (Format.INT64, Format.UINT64, Format.INT64S, Format.UINT64S,
-               Format.DOUBLE):
+    if fmt in (Format.INT64, Format.UINT64, Format.INT64S, Format.UINT64S, Format.DOUBLE):
         return 4
     if fmt in (Format.STRING, Format.STRING_C):
         return string_words
@@ -108,6 +116,7 @@ def _swap16(x):
 # ---------------------------------------------------------------------------
 # Persistence policy — when/whether a value should be stored downstream.
 # ---------------------------------------------------------------------------
+
 
 class Persist:
     RESET = -6
@@ -163,6 +172,7 @@ def parse_persist(value):
 # Aggregation policy.
 # ---------------------------------------------------------------------------
 
+
 class Aggregation:
     CURRENT = 1
     MAX = 2
@@ -208,6 +218,7 @@ def parse_aggregation(value):
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def mask_to_bitmask(mask):
     """Convert a "msb..lsb" string mask to an integer bitmask. 0 if None."""
     if mask is None or mask == "":
@@ -226,6 +237,7 @@ def mask_to_bitmask(mask):
 # ---------------------------------------------------------------------------
 # Value decoding
 # ---------------------------------------------------------------------------
+
 
 def _registers_to_bytes(registers):
     out = bytearray(2 * len(registers))
@@ -302,7 +314,11 @@ def decode_registers(fmt, registers, scale=None):
         try:
             v = raw.rstrip(b"\x00 ").decode("ascii")
         except Exception:
-            v = raw.rstrip(b"\x00 ").decode("ascii", "replace") if hasattr(raw, "decode") else str(raw)
+            v = (
+                raw.rstrip(b"\x00 ").decode("ascii", "replace")
+                if hasattr(raw, "decode")
+                else str(raw)
+            )
     elif fmt == Format.STRING_C:
         # Per-register null detection, chr() on each byte so any uint16
         # byte value is accepted (not restricted to ASCII). Stops at the
@@ -369,6 +385,7 @@ def apply_mask(value, bitmask):
 # ---------------------------------------------------------------------------
 # Data classes
 # ---------------------------------------------------------------------------
+
 
 class Map:
     """A single typed register entry within a frame."""
@@ -450,9 +467,11 @@ class Map:
         # the collector can cheaply evaluate it on every poll.
         self.persist_source = persist if isinstance(persist, str) else None
         self.persist_expr = None
-        if (self.persist == Persist.EXPRESSION
-                and isinstance(persist, str)
-                and looks_like_expression(persist)):
+        if (
+            self.persist == Persist.EXPRESSION
+            and isinstance(persist, str)
+            and looks_like_expression(persist)
+        ):
             try:
                 self.persist_expr = compile_expression(persist)
             except Exception:
@@ -548,9 +567,7 @@ class Map:
                 pass
 
         # 5. Enum
-        if (self.enum_parts is not None
-                and isinstance(v, (int, float))
-                and not isinstance(v, bool)):
+        if self.enum_parts is not None and isinstance(v, (int, float)) and not isinstance(v, bool):
             idx = int(v)
             if 0 <= idx < len(self.enum_parts):
                 v = "{} ({})".format(self.enum_parts[idx], idx)
@@ -566,7 +583,9 @@ class Map:
         that just pass the registers.
         """
         return self.apply_transforms(
-            self.decode_value(registers), at_vars=at_vars, topo=topo,
+            self.decode_value(registers),
+            at_vars=at_vars,
+            topo=topo,
         )
 
 
@@ -581,8 +600,7 @@ class Frame:
     * a non-expression truthy string -- coerced to True
     """
 
-    def __init__(self, name, function, start_register, register_count, maps,
-                 disabled=False):
+    def __init__(self, name, function, start_register, register_count, maps, disabled=False):
         self.name = name
         self.function = function
         self.start_register = start_register
@@ -673,7 +691,7 @@ class Frame:
                 offset = m.register - self.start_register
                 if offset < 0 or offset + m.word_count > len(registers):
                     continue
-                raw = m.decode_value(registers[offset:offset + m.word_count])
+                raw = m.decode_value(registers[offset : offset + m.word_count])
                 got_raw = True
             elif m.register_expr is not None:
                 try:
@@ -697,8 +715,7 @@ class Frame:
 class ModbusDriver:
     """A complete device profile: name, register-address offset, frames."""
 
-    def __init__(self, name, offset=0, frames=None, attributes=None,
-                 vars=None, functions=None):
+    def __init__(self, name, offset=0, frames=None, attributes=None, vars=None, functions=None):
         self.name = name
         self.offset = offset
         self.frames = list(frames or [])

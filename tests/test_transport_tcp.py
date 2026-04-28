@@ -24,9 +24,9 @@ async def test_send_receive_returns_pdu_body():
     reader, writer = _attach(t)
     # Pre-feed the response. The transport uses tid=1 for the first request
     # (it increments from 0 before sending).
-    reader.feed(make_mbap_response(tid=1, unit_id=0x11, pdu=b"\x03\x04\x00\x0A\x01\x02"))
+    reader.feed(make_mbap_response(tid=1, unit_id=0x11, pdu=b"\x03\x04\x00\x0a\x01\x02"))
     body = await t.send_receive(0x11, b"\x03\x00\x00\x00\x02")
-    assert_equal(body, b"\x04\x00\x0A\x01\x02")
+    assert_equal(body, b"\x04\x00\x0a\x01\x02")
 
 
 async def test_writes_well_formed_mbap_frame():
@@ -49,7 +49,7 @@ async def test_transaction_id_increments():
     reader.feed(make_mbap_response(tid=2, unit_id=0x11, pdu=b"\x03\x02\x00\x06"))
     await t.send_receive(0x11, b"\x03\x00\x00\x00\x01")
     await t.send_receive(0x11, b"\x03\x00\x00\x00\x01")
-    second_header = bytes(writer.buf)[6 + 1 + 5: 6 + 1 + 5 + 7]
+    second_header = bytes(writer.buf)[6 + 1 + 5 : 6 + 1 + 5 + 7]
     tid2, _, _, _ = struct.unpack(">HHHB", second_header)
     assert_equal(tid2, 2)
 
@@ -82,10 +82,9 @@ async def test_ping_failure_raises_connection_error_before_connect():
 
     async def fake_ping(host, timeout_ms):
         ping_calls.append((host, timeout_ms))
-        return 0   # unreachable
+        return 0  # unreachable
 
-    t = TCPTransport("dead.example", port=502, ping=fake_ping,
-                     ping_timeout_ms=100)
+    t = TCPTransport("dead.example", port=502, ping=fake_ping, ping_timeout_ms=100)
     with assert_raises(ModbusConnectionError):
         await t.open()
     assert_equal(len(ping_calls), 1)
@@ -108,7 +107,7 @@ async def test_ping_success_allows_open_to_proceed():
 
     async def fake_ping(host, timeout_ms):
         calls.append(host)
-        return 5   # truthy rtt
+        return 5  # truthy rtt
 
     t = TCPTransport("127.0.0.1", port=1, ping=fake_ping)
     # Real connect to port 1 will fail -- but ping succeeded, so the failure
@@ -145,6 +144,7 @@ async def test_open_connect_timeout_raises_connection_error_fast():
     Uses a use-an-impossible-host trick (TEST-NET-1, RFC 5737) so the
     connect actually attempts a real network operation but cannot succeed."""
     import time
+
     # 192.0.2.0/24 is documented test-only space; routers drop it. Connect
     # will sit there until our timeout fires.
     t = TCPTransport("192.0.2.1", port=502, connect_timeout_ms=200)
@@ -158,7 +158,7 @@ async def test_open_connect_timeout_raises_connection_error_fast():
     assert_true(raised is not None, "expected ModbusConnectionError")
     # Must fail well before the OS connect timeout (~75 s) -- we asked for
     # 200 ms and want the implementation to honour it within ~1 s of slack.
-    assert_true(elapsed < 1.0,
-                "connect timeout not honoured: {:.2f}s elapsed".format(elapsed))
-    assert_true("timed out" in str(raised) or "failed" in str(raised),
-                "unexpected error: " + str(raised))
+    assert_true(elapsed < 1.0, "connect timeout not honoured: {:.2f}s elapsed".format(elapsed))
+    assert_true(
+        "timed out" in str(raised) or "failed" in str(raised), "unexpected error: " + str(raised)
+    )

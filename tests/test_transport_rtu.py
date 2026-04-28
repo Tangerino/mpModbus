@@ -16,10 +16,10 @@ def _transport(serial):
 async def test_send_receive_returns_pdu_body():
     serial = FakeSerial()
     # Read holding registers response: byte_count=4, two regs.
-    serial.feed_response(make_rtu_response(0x11, 0x03, b"\x04\x00\x0A\x01\x02"))
+    serial.feed_response(make_rtu_response(0x11, 0x03, b"\x04\x00\x0a\x01\x02"))
     t = _transport(serial)
     body = await t.send_receive(0x11, b"\x03\x00\x00\x00\x02")
-    assert_equal(body, b"\x04\x00\x0A\x01\x02")
+    assert_equal(body, b"\x04\x00\x0a\x01\x02")
 
 
 class _ChunkedSerial:
@@ -103,7 +103,7 @@ async def test_long_response_arriving_in_chunks_is_stitched_via_frame_length():
     serial = _ChunkedSerial(chunk_size=120, gap_polls=15)
     serial.queue_response(response)
     t = RTUTransport(serial, response_timeout_ms=2000, inter_byte_timeout_ms=5)
-    body = await t.send_receive(0x03, b"\x03\x00\x00\x00\x4C")
+    body = await t.send_receive(0x03, b"\x03\x00\x00\x00\x4c")
     # body is the bytes between FC and CRC -- byte_count + 152 data bytes.
     assert_equal(len(body), 153)
     assert_equal(body[0], 152)
@@ -190,8 +190,9 @@ async def test_tx_frame_cache_distinguishes_different_pdus():
 async def test_tx_frame_cache_can_be_disabled():
     serial = FakeSerial()
     serial.feed_response(make_rtu_response(0x11, 0x03, b"\x02\x00\x05"))
-    t = RTUTransport(serial, response_timeout_ms=200, inter_byte_timeout_ms=5,
-                     cache_tx_frames=False)
+    t = RTUTransport(
+        serial, response_timeout_ms=200, inter_byte_timeout_ms=5, cache_tx_frames=False
+    )
     await t.send_receive(0x11, b"\x03\x00\x00\x00\x01")
     assert_equal(t._tx_cache, None)
 
@@ -199,7 +200,7 @@ async def test_tx_frame_cache_can_be_disabled():
 async def test_flushes_pending_input_before_send():
     serial = FakeSerial()
     # Stale bytes already sitting in the input buffer when send_receive is called
-    serial.seed_input(b"\xDE\xAD\xBE\xEF")
+    serial.seed_input(b"\xde\xad\xbe\xef")
     # Real response that should be returned
     serial.feed_response(make_rtu_response(0x11, 0x03, b"\x02\x00\x05"))
     t = _transport(serial)

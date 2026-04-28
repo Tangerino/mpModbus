@@ -3,6 +3,7 @@ from tests._framework import assert_equal, assert_raises, assert_true
 
 # --- Request encoders --------------------------------------------------------
 
+
 def test_read_coils_encodes_correctly():
     assert_equal(P.read_coils(0x0013, 0x0013), bytes((0x01, 0x00, 0x13, 0x00, 0x13)))
 
@@ -49,8 +50,7 @@ def test_write_single_register_signed_negative():
 
 def test_write_multiple_coils_packs_bits_lsb_first():
     # 10 coils starting at 0x0013, bits = CD 01 (per spec example).
-    values = [True, False, True, True, False, False, True, True,
-              True, False]
+    values = [True, False, True, True, False, False, True, True, True, False]
     out = P.write_multiple_coils(0x0013, values)
     expected = bytes((0x0F, 0x00, 0x13, 0x00, 0x0A, 0x02, 0xCD, 0x01))
     assert_equal(out, expected)
@@ -76,9 +76,10 @@ def test_request_encoders_reject_out_of_range():
 
 # --- Response decoders -------------------------------------------------------
 
+
 def test_parse_bits_response_unpacks_lsb_first():
     # one byte 0xCD = 11001101 -> [True,False,True,True,False,False,True,True]
-    bits = P.parse_bits_response(b"\xCD", 8)
+    bits = P.parse_bits_response(b"\xcd", 8)
     assert_equal(
         bits,
         [True, False, True, True, False, False, True, True],
@@ -86,18 +87,18 @@ def test_parse_bits_response_unpacks_lsb_first():
 
 
 def test_parse_bits_response_truncates_to_quantity():
-    bits = P.parse_bits_response(b"\xFF", 3)
+    bits = P.parse_bits_response(b"\xff", 3)
     assert_equal(bits, [True, True, True])
 
 
 def test_parse_registers_response_unsigned():
     # two registers: 0x000A 0x0102
-    regs = P.parse_registers_response(b"\x00\x0A\x01\x02")
+    regs = P.parse_registers_response(b"\x00\x0a\x01\x02")
     assert_equal(regs, [0x000A, 0x0102])
 
 
 def test_parse_registers_response_signed():
-    regs = P.parse_registers_response(b"\xFF\xFF", signed=True)
+    regs = P.parse_registers_response(b"\xff\xff", signed=True)
     assert_equal(regs, [-1])
 
 
@@ -106,13 +107,13 @@ def test_parse_registers_response_rejects_odd_length():
 
 
 def test_parse_write_single_response():
-    addr, val = P.parse_write_single_response(b"\x00\xAC\xFF\x00")
+    addr, val = P.parse_write_single_response(b"\x00\xac\xff\x00")
     assert_equal(addr, 0x00AC)
     assert_equal(val, 0xFF00)
 
 
 def test_parse_write_multiple_response():
-    addr, qty = P.parse_write_multiple_response(b"\x00\x13\x00\x0A")
+    addr, qty = P.parse_write_multiple_response(b"\x00\x13\x00\x0a")
     assert_equal(addr, 0x0013)
     assert_equal(qty, 0x000A)
 

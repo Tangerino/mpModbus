@@ -51,9 +51,9 @@ DEFAULT_TCP_PORT = 502
 # your topologies. Anything not listed here is simply not range-checked.
 SANITY_RANGES = {
     # line-to-neutral: 60..280 V covers 120V/208V/230V/240V installs
-    "pm_v1":  (60, 280),
-    "pm_v2":  (60, 280),
-    "pm_v3":  (60, 280),
+    "pm_v1": (60, 280),
+    "pm_v2": (60, 280),
+    "pm_v3": (60, 280),
     # line-to-line: 100..500 V
     "pm_v12": (100, 500),
     "pm_v23": (100, 500),
@@ -63,7 +63,7 @@ SANITY_RANGES = {
     "pm_i1": (0, 10_000),
     "pm_i2": (0, 10_000),
     "pm_i3": (0, 10_000),
-    "pm_i":  (0, 10_000),
+    "pm_i": (0, 10_000),
     # frequency 45..65 Hz
     "pm_hz": (45, 65),
 }
@@ -86,13 +86,15 @@ async def read_frame_raw(client, device, frame, driver):
     wire_start = frame.start_register - driver.offset
     if frame.function == 3:
         return await client.read_holding_registers(
-            wire_start, frame.register_count,
+            wire_start,
+            frame.register_count,
             slave_addr=device.node,
             timeout_ms=int(device.timeout * 1000),
         )
     if frame.function == 4:
         return await client.read_input_registers(
-            wire_start, frame.register_count,
+            wire_start,
+            frame.register_count,
             slave_addr=device.node,
             timeout_ms=int(device.timeout * 1000),
         )
@@ -116,7 +118,7 @@ def check_ranges(values):
 
 def print_hex(registers, frame_start):
     for row_start in range(0, len(registers), 8):
-        chunk = registers[row_start:row_start + 8]
+        chunk = registers[row_start : row_start + 8]
         hex_words = " ".join("{:04X}".format(w & 0xFFFF) for w in chunk)
         declared = frame_start + row_start
         print("    [decl {:>5}]  {}".format(declared, hex_words))
@@ -134,9 +136,14 @@ async def probe_bus(bus, drivers):
     try:
         await transport.open()
     except Exception as exc:
-        print("  [FAIL] could not open transport to {}:{}  -- {}: {}".format(
-            host, port, type(exc).__name__, exc,
-        ))
+        print(
+            "  [FAIL] could not open transport to {}:{}  -- {}: {}".format(
+                host,
+                port,
+                type(exc).__name__,
+                exc,
+            )
+        )
         return (0, 1)
 
     client = ModbusClient(transport)
@@ -146,32 +153,35 @@ async def probe_bus(bus, drivers):
                 continue
             driver = drivers.get(device.type)
             if driver is None:
-                print("  [SKIP] device {!r} type {!r}: no driver".format(
-                    device.name, device.type))
+                print("  [SKIP] device {!r} type {!r}: no driver".format(device.name, device.type))
                 fails += 1
                 continue
-            print("  device {} (node={} type={} driver.offset={})".format(
-                device.name, device.node, device.type, driver.offset))
+            print(
+                "  device {} (node={} type={} driver.offset={})".format(
+                    device.name, device.node, device.type, driver.offset
+                )
+            )
             for frame in driver.frames:
                 if frame.disabled:
                     continue
                 wire_start = frame.start_register - driver.offset
-                print("    frame {!r}  fn={} decl_start={} wire_start={} "
-                      "count={}".format(
-                          frame.name, frame.function, frame.start_register,
-                          wire_start, frame.register_count,
-                      ))
-                try:
-                    registers = await read_frame_raw(
-                        client, device, frame, driver
+                print(
+                    "    frame {!r}  fn={} decl_start={} wire_start={} count={}".format(
+                        frame.name,
+                        frame.function,
+                        frame.start_register,
+                        wire_start,
+                        frame.register_count,
                     )
+                )
+                try:
+                    registers = await read_frame_raw(client, device, frame, driver)
                 except ModbusError as exc:
                     print("      [FAIL] {}: {}".format(type(exc).__name__, exc))
                     fails += 1
                     continue
                 except Exception as exc:
-                    print("      [FAIL] unexpected {}: {}".format(
-                        type(exc).__name__, exc))
+                    print("      [FAIL] unexpected {}: {}".format(type(exc).__name__, exc))
                     fails += 1
                     continue
 
@@ -179,8 +189,7 @@ async def probe_bus(bus, drivers):
                 try:
                     values = frame.decode(registers)
                 except Exception as exc:
-                    print("      [FAIL] decode: {}: {}".format(
-                        type(exc).__name__, exc))
+                    print("      [FAIL] decode: {}: {}".format(type(exc).__name__, exc))
                     fails += 1
                     continue
 
@@ -192,15 +201,16 @@ async def probe_bus(bus, drivers):
                         low, high = rng
                         ok = low <= v <= high
                         line += "  {} expected {}..{}".format(
-                            "[OK]" if ok else "[OUT-OF-RANGE]", low, high,
+                            "[OK]" if ok else "[OUT-OF-RANGE]",
+                            low,
+                            high,
                         )
                     print(line)
 
                 bad = check_ranges(values)
                 if bad:
                     for name, v, low, high in bad:
-                        print("      [WARN] {} = {} outside {}..{}".format(
-                            name, v, low, high))
+                        print("      [WARN] {} = {} outside {}..{}".format(name, v, low, high))
                     fails += 1
                 else:
                     passes += 1
@@ -228,33 +238,33 @@ async def run(topology, drivers):
 def main():
     parser = argparse.ArgumentParser(description="Real-meter functional test")
     parser.add_argument(
-        "--project", default=DEFAULT_PROJECT_DIR,
+        "--project",
+        default=DEFAULT_PROJECT_DIR,
         help="project folder (default: ./config)",
     )
     parser.add_argument(
-        "--topology", default=None,
+        "--topology",
+        default=None,
         help="topology JSON path (default: <project>/topologies/topology.json)",
     )
     parser.add_argument(
-        "--driver", action="append", default=[],
+        "--driver",
+        action="append",
+        default=[],
         help="additional driver path (repeatable)",
     )
     args = parser.parse_args()
 
     project_dir = os.path.abspath(args.project)
     drivers_dir = os.path.join(project_dir, "drivers")
-    topology_path = args.topology or os.path.join(
-        project_dir, "topologies", "topology.json"
-    )
+    topology_path = args.topology or os.path.join(project_dir, "topologies", "topology.json")
 
     print("project:  {}".format(project_dir))
     print("topology: {}".format(topology_path))
     print()
 
     topology = load_topology_file(topology_path)
-    drivers, _, failed, unresolved = load_drivers_for_topology(
-        drivers_dir, topology, args.driver
-    )
+    drivers, _, failed, unresolved = load_drivers_for_topology(drivers_dir, topology, args.driver)
     if unresolved:
         print("warning: no driver for types: {}".format(", ".join(unresolved)))
     if failed:

@@ -54,12 +54,12 @@ EXCEPTION_NAMES = {
 ERROR_OFFSET = 0x80
 
 # --- Frame layout ---
-CRC_LENGTH = 2          # RTU CRC is two bytes appended after the PDU.
-MBAP_HDR_LENGTH = 7     # TCP MBAP header: tid(2) + pid(2) + len(2) + uid(1).
+CRC_LENGTH = 2  # RTU CRC is two bytes appended after the PDU.
+MBAP_HDR_LENGTH = 7  # TCP MBAP header: tid(2) + pid(2) + len(2) + uid(1).
 
 # --- Sane upper bounds from the spec ---
-MAX_COILS_PER_READ = 0x07D0          # 2000
+MAX_COILS_PER_READ = 0x07D0  # 2000
 MAX_DISCRETE_INPUTS_PER_READ = 0x07D0
-MAX_REGISTERS_PER_READ = 0x007D      # 125
-MAX_REGISTERS_PER_WRITE = 0x007B     # 123
-MAX_COILS_PER_WRITE = 0x07B0         # 1968
+MAX_REGISTERS_PER_READ = 0x007D  # 125
+MAX_REGISTERS_PER_WRITE = 0x007B  # 123
+MAX_COILS_PER_WRITE = 0x07B0  # 1968

@@ -1,7 +1,6 @@
 """Tests for the high-level :class:`mpModbus` controller and the
 URL-driven transport factory."""
 
-
 from mpmodbus import mpModbus
 from mpmodbus.app import (
     _make_tcp_transport,
@@ -15,6 +14,7 @@ from tests._framework import assert_equal, assert_raises, assert_true
 # ---------------------------------------------------------------------------
 # URL parsing
 # ---------------------------------------------------------------------------
+
 
 def test_parse_query_empty_returns_empty_dict():
     assert_equal(_parse_query(""), {})
@@ -44,18 +44,14 @@ def test_parse_bus_url_tcp():
 
 
 def test_parse_bus_url_rtu_with_query():
-    scheme, body, q = _parse_bus_url(
-        "modbus_rtu://2?baud=9600&tx=20&rx=35"
-    )
+    scheme, body, q = _parse_bus_url("modbus_rtu://2?baud=9600&tx=20&rx=35")
     assert_equal(scheme, "modbus_rtu")
     assert_equal(body, "2")
     assert_equal(q, {"baud": "9600", "tx": "20", "rx": "35"})
 
 
 def test_parse_bus_url_rtu_device_path_with_query():
-    scheme, body, q = _parse_bus_url(
-        "modbus_rtu:///dev/ttyUSB0?baud=19200&parity=E"
-    )
+    scheme, body, q = _parse_bus_url("modbus_rtu:///dev/ttyUSB0?baud=19200&parity=E")
     # Leading slash is preserved -- ``_make_rtu_*`` decides how to use it.
     assert_equal(scheme, "modbus_rtu")
     assert_equal(body, "/dev/ttyUSB0")
@@ -71,6 +67,7 @@ def test_parse_bus_url_missing_scheme_raises():
 # ---------------------------------------------------------------------------
 # TCP factory branch
 # ---------------------------------------------------------------------------
+
 
 def test_make_tcp_transport_default_port():
     t = _make_tcp_transport("host.example", {})
@@ -143,10 +140,12 @@ def _mkdtemp():
     """
     try:
         import tempfile
+
         return tempfile.mkdtemp()
     except ImportError:
         import os
         import time
+
         try:
             stamp = time.ticks_ms()
         except AttributeError:
@@ -166,16 +165,18 @@ def _rmtree(path):
     """
     try:
         import shutil
+
         shutil.rmtree(path, ignore_errors=True)
         return
     except ImportError:
         pass
     import os
+
     try:
         for entry in os.listdir(path):
             full = path + "/" + entry
             try:
-                os.listdir(full)        # raises if it's a file
+                os.listdir(full)  # raises if it's a file
                 _rmtree(full)
             except OSError:
                 try:
@@ -191,6 +192,7 @@ def _write_fixture(tmpdir):
     """Write a topology + drivers/ tree into ``tmpdir`` and return the
     topology path. Uses plain file writes so this works on MicroPython too."""
     import os
+
     drivers = tmpdir + "/drivers"
     topologies = tmpdir + "/topologies"
     try:
@@ -267,8 +269,7 @@ async def test_mpmodbus_restart_rebuilds_collector():
         c1 = ctx.collector
         await ctx.restart()
         c2 = ctx.collector
-        assert_true(c1 is not c2,
-                    "expected restart() to build a new Collector instance")
+        assert_true(c1 is not c2, "expected restart() to build a new Collector instance")
         await ctx.stop()
     finally:
         _rmtree(tmp)

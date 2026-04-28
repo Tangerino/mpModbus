@@ -15,21 +15,24 @@ from tests._framework import assert_equal, assert_raises, assert_true
 
 # --- static model ------------------------------------------------------------
 
+
 def test_topology_from_list():
-    topo = Topology.from_list([
-        {
-            "name": "modbus_rtu://port2",
-            "enabled": True,
-            "pause_after_error": 30.0,
-            # Legacy / unknown keys are tolerated -- silently ignored so old
-            # topology JSONs keep loading without raising.
-            "ping_timeout": 1.5,
-            "devices": [
-                {"node": 1, "name": "meter1", "type": "ION", "polling_interval": 0.5},
-                {"node": 2, "name": "meter2", "type": "ION", "enabled": False},
-            ],
-        },
-    ])
+    topo = Topology.from_list(
+        [
+            {
+                "name": "modbus_rtu://port2",
+                "enabled": True,
+                "pause_after_error": 30.0,
+                # Legacy / unknown keys are tolerated -- silently ignored so old
+                # topology JSONs keep loading without raising.
+                "ping_timeout": 1.5,
+                "devices": [
+                    {"node": 1, "name": "meter1", "type": "ION", "polling_interval": 0.5},
+                    {"node": 2, "name": "meter2", "type": "ION", "enabled": False},
+                ],
+            },
+        ]
+    )
     assert_equal(len(topo.buses), 1)
     bus = topo.buses[0]
     assert_equal(bus.url, "modbus_rtu://port2")
@@ -62,6 +65,7 @@ def test_driver_registry_lookup():
 
 # --- Collector with stub transports/drivers ----------------------------------
 
+
 class _StubTransport(Transport):
     """Transport that returns a fixed register block per call."""
 
@@ -83,30 +87,40 @@ class _StubTransport(Transport):
 
 
 def _make_topology():
-    return Topology.from_list([
-        {
-            "name": "tcp://stub",
-            "devices": [
-                {"node": 1, "name": "d1", "type": "ION",
-                 "polling_interval": 0.05, "timeout": 1.0, "retries": 1},
-            ],
-        }
-    ])
+    return Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d1",
+                        "type": "ION",
+                        "polling_interval": 0.05,
+                        "timeout": 1.0,
+                        "retries": 1,
+                    },
+                ],
+            }
+        ]
+    )
 
 
 def _make_registry():
     drv = ModbusDriver(
         name="ION",
-        frames=[Frame(
-            name="block",
-            function=3,
-            start_register=0,
-            register_count=2,
-            maps=[
-                Map(register=0, format="uint16", name="v"),
-                Map(register=1, format="int16",  name="i"),
-            ],
-        )],
+        frames=[
+            Frame(
+                name="block",
+                function=3,
+                start_register=0,
+                register_count=2,
+                maps=[
+                    Map(register=0, format="uint16", name="v"),
+                    Map(register=1, format="int16", name="i"),
+                ],
+            )
+        ],
     )
     reg = DriverRegistry()
     reg.register(drv)
@@ -115,10 +129,11 @@ def _make_registry():
 
 async def test_collector_polls_device_and_decodes():
     import asyncio
+
     topo = _make_topology()
     reg = _make_registry()
     # response body: byte_count=4, then 0x000A 0xFFFF (uint16=10, int16=-1)
-    transport = _StubTransport(b"\x04\x00\x0A\xFF\xFF")
+    transport = _StubTransport(b"\x04\x00\x0a\xff\xff")
 
     readings = []
     errors = []
@@ -155,10 +170,11 @@ async def test_collector_polls_device_and_decodes():
 
 async def test_collector_reports_missing_driver_via_on_error():
     import asyncio
+
     topo = _make_topology()
     # No driver registered for "ION"
     reg = DriverRegistry()
-    transport = _StubTransport(b"\x04\x00\x0A\xFF\xFF")
+    transport = _StubTransport(b"\x04\x00\x0a\xff\xff")
 
     errors = []
 
@@ -181,17 +197,25 @@ async def test_collector_reports_missing_driver_via_on_error():
 
 async def test_collector_skips_disabled_devices():
     import asyncio
-    topo = Topology.from_list([
-        {
-            "name": "tcp://stub",
-            "devices": [
-                {"node": 1, "name": "off", "type": "ION",
-                 "polling_interval": 0.01, "enabled": False},
-            ],
-        }
-    ])
+
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "off",
+                        "type": "ION",
+                        "polling_interval": 0.01,
+                        "enabled": False,
+                    },
+                ],
+            }
+        ]
+    )
     reg = _make_registry()
-    transport = _StubTransport(b"\x04\x00\x0A\xFF\xFF")
+    transport = _StubTransport(b"\x04\x00\x0a\xff\xff")
     readings = []
     collector = Collector(
         topology=topo,
@@ -214,21 +238,40 @@ async def test_collector_polls_multiple_buses_concurrently():
     fleet would be silently invisible.
     """
     import asyncio
-    topo = Topology.from_list([
-        {
-            "name": "tcp://bus1",
-            "devices": [{"node": 1, "name": "d-on-bus-1", "type": "ION",
-                         "polling_interval": 0.01, "enabled": True}],
-        },
-        {
-            "name": "tcp://bus2",
-            "devices": [{"node": 1, "name": "d-on-bus-2", "type": "ION",
-                         "polling_interval": 0.01, "enabled": True}],
-        },
-    ])
+
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://bus1",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d-on-bus-1",
+                        "type": "ION",
+                        "polling_interval": 0.01,
+                        "enabled": True,
+                    }
+                ],
+            },
+            {
+                "name": "tcp://bus2",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d-on-bus-2",
+                        "type": "ION",
+                        "polling_interval": 0.01,
+                        "enabled": True,
+                    }
+                ],
+            },
+        ]
+    )
     reg = _make_registry()
-    transports = {"tcp://bus1": _StubTransport(b"\x04\x00\x0A\xFF\xFF"),
-                  "tcp://bus2": _StubTransport(b"\x04\x00\x0B\xFF\xFF")}
+    transports = {
+        "tcp://bus1": _StubTransport(b"\x04\x00\x0a\xff\xff"),
+        "tcp://bus2": _StubTransport(b"\x04\x00\x0b\xff\xff"),
+    }
     readings = []
     collector = Collector(
         topology=topo,
@@ -253,19 +296,32 @@ async def test_disabled_device_skipped_but_enabled_sibling_on_same_bus_polled():
     the enabled one. The disabled one occupies space in the JSON but
     consumes no airtime."""
     import asyncio
-    topo = Topology.from_list([
-        {
-            "name": "tcp://stub",
-            "devices": [
-                {"node": 1, "name": "muted", "type": "ION",
-                 "polling_interval": 0.01, "enabled": False},
-                {"node": 2, "name": "live", "type": "ION",
-                 "polling_interval": 0.01, "enabled": True},
-            ],
-        }
-    ])
+
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "muted",
+                        "type": "ION",
+                        "polling_interval": 0.01,
+                        "enabled": False,
+                    },
+                    {
+                        "node": 2,
+                        "name": "live",
+                        "type": "ION",
+                        "polling_interval": 0.01,
+                        "enabled": True,
+                    },
+                ],
+            }
+        ]
+    )
     reg = _make_registry()
-    transport = _StubTransport(b"\x04\x00\x0A\xFF\xFF")
+    transport = _StubTransport(b"\x04\x00\x0a\xff\xff")
     readings = []
     collector = Collector(
         topology=topo,
@@ -292,21 +348,40 @@ async def test_collector_polls_second_bus_when_first_bus_has_only_disabled_devic
     bus 2 is starved.
     """
     import asyncio
-    topo = Topology.from_list([
-        {
-            "name": "tcp://bus1",
-            "devices": [{"node": 3, "name": "off-on-bus-1", "type": "ION",
-                         "polling_interval": 0.01, "enabled": False}],
-        },
-        {
-            "name": "tcp://bus2",
-            "devices": [{"node": 3, "name": "live-on-bus-2", "type": "ION",
-                         "polling_interval": 0.01, "enabled": True}],
-        },
-    ])
+
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://bus1",
+                "devices": [
+                    {
+                        "node": 3,
+                        "name": "off-on-bus-1",
+                        "type": "ION",
+                        "polling_interval": 0.01,
+                        "enabled": False,
+                    }
+                ],
+            },
+            {
+                "name": "tcp://bus2",
+                "devices": [
+                    {
+                        "node": 3,
+                        "name": "live-on-bus-2",
+                        "type": "ION",
+                        "polling_interval": 0.01,
+                        "enabled": True,
+                    }
+                ],
+            },
+        ]
+    )
     reg = _make_registry()
-    transports = {"tcp://bus1": _StubTransport(b"\x04\x00\x0A\xFF\xFF"),
-                  "tcp://bus2": _StubTransport(b"\x04\x00\x0B\xFF\xFF")}
+    transports = {
+        "tcp://bus1": _StubTransport(b"\x04\x00\x0a\xff\xff"),
+        "tcp://bus2": _StubTransport(b"\x04\x00\x0b\xff\xff"),
+    }
     readings = []
     collector = Collector(
         topology=topo,
@@ -323,8 +398,9 @@ async def test_collector_polls_second_bus_when_first_bus_has_only_disabled_devic
     # The disabled device on bus 1 must NOT show up.
     assert_true("off-on-bus-1" not in seen, "disabled device polled: " + str(seen))
     # The enabled device on bus 2 MUST show up.
-    assert_true("live-on-bus-2" in seen,
-                "second bus never polled despite enabled device: " + str(seen))
+    assert_true(
+        "live-on-bus-2" in seen, "second bus never polled despite enabled device: " + str(seen)
+    )
     # Bus 1's transport may or may not have opened (factory is called once),
     # but no Modbus traffic should have hit it.
     assert_equal(transports["tcp://bus1"].send_count, 0)
@@ -335,26 +411,44 @@ async def test_disabled_bus_is_not_started_at_all():
     """A bus with ``enabled: false`` at the bus level must produce no task
     -- the transport factory is never even called for it."""
     import asyncio
-    topo = Topology.from_list([
-        {
-            "name": "tcp://bus-off",
-            "enabled": False,
-            "devices": [{"node": 1, "name": "would-poll", "type": "ION",
-                         "polling_interval": 0.01, "enabled": True}],
-        },
-        {
-            "name": "tcp://bus-on",
-            "enabled": True,
-            "devices": [{"node": 2, "name": "should-poll", "type": "ION",
-                         "polling_interval": 0.01, "enabled": True}],
-        },
-    ])
+
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://bus-off",
+                "enabled": False,
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "would-poll",
+                        "type": "ION",
+                        "polling_interval": 0.01,
+                        "enabled": True,
+                    }
+                ],
+            },
+            {
+                "name": "tcp://bus-on",
+                "enabled": True,
+                "devices": [
+                    {
+                        "node": 2,
+                        "name": "should-poll",
+                        "type": "ION",
+                        "polling_interval": 0.01,
+                        "enabled": True,
+                    }
+                ],
+            },
+        ]
+    )
     reg = _make_registry()
 
     factory_calls = []
+
     def factory(url):
         factory_calls.append(url)
-        return _StubTransport(b"\x04\x00\x0A\xFF\xFF")
+        return _StubTransport(b"\x04\x00\x0a\xff\xff")
 
     readings = []
     collector = Collector(
@@ -369,8 +463,10 @@ async def test_disabled_bus_is_not_started_at_all():
     await collector.stop()
 
     # Factory was called only for the enabled bus.
-    assert_true("tcp://bus-off" not in factory_calls,
-                "disabled bus had transport built: " + str(factory_calls))
+    assert_true(
+        "tcp://bus-off" not in factory_calls,
+        "disabled bus had transport built: " + str(factory_calls),
+    )
     assert_true("tcp://bus-on" in factory_calls)
     # Only the enabled bus's device was polled.
     assert_true("would-poll" not in set(readings))
@@ -380,6 +476,7 @@ async def test_disabled_bus_is_not_started_at_all():
 # ---------------------------------------------------------------------------
 # Device API: delay was removed
 # ---------------------------------------------------------------------------
+
 
 def test_device_init_rejects_delay_kwarg():
     # The `delay` field was intentionally removed from the API.
@@ -408,6 +505,7 @@ def test_device_retry_strategy_round_trip():
 # Reconnection
 # ---------------------------------------------------------------------------
 
+
 class _OpenFailsTransport(Transport):
     """Always raises on open(); used to simulate a bus that won't connect."""
 
@@ -422,19 +520,32 @@ class _OpenFailsTransport(Transport):
 
 
 def _bus_for(devices):
-    return Topology.from_list([{
-        "name": "tcp://stub",
-        "pause_after_error": 0.05,  # short backoff so the test is fast
-        "devices": devices,
-    }])
+    return Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "pause_after_error": 0.05,  # short backoff so the test is fast
+                "devices": devices,
+            }
+        ]
+    )
 
 
 async def test_collector_reconnects_after_open_failure():
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "d1", "type": "ION",
-         "polling_interval": 0.05, "timeout": 1.0, "retries": 0},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "d1",
+                "type": "ION",
+                "polling_interval": 0.05,
+                "timeout": 1.0,
+                "retries": 0,
+            },
+        ]
+    )
     reg = _make_registry()
 
     # First two opens fail; the third (and onwards) succeed.
@@ -446,7 +557,7 @@ async def test_collector_reconnects_after_open_failure():
         if factory_calls[0] <= 2:
             t = _OpenFailsTransport()
         else:
-            t = _StubTransport(b"\x04\x00\x0A\xFF\xFF")
+            t = _StubTransport(b"\x04\x00\x0a\xff\xff")
         transports.append(t)
         return t
 
@@ -473,12 +584,21 @@ async def test_collector_reconnects_after_open_failure():
 async def test_on_event_silent_when_verbose_zero():
     """Default ``verbose=0`` means the on_event hook never fires."""
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "d", "type": "ION",
-         "polling_interval": 0.05, "timeout": 0.5, "retries": 0},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "d",
+                "type": "ION",
+                "polling_interval": 0.05,
+                "timeout": 0.5,
+                "retries": 0,
+            },
+        ]
+    )
     reg = _make_registry()
-    transport = _StubTransport(b"\x04\x00\x0A\xFF\xFF")
+    transport = _StubTransport(b"\x04\x00\x0a\xff\xff")
     events = []
     collector = Collector(
         topology=topo,
@@ -498,14 +618,23 @@ async def test_on_event_silent_when_verbose_zero():
 async def test_on_event_emits_lifecycle_at_verbose_one():
     """``verbose=1`` surfaces start, bus open, breaker, recovery, stop."""
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "flap", "type": "ION",
-         "polling_interval": 0.01, "timeout": 0.05, "retries": 0,
-         "pause_after_error": 0.05},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "flap",
+                "type": "ION",
+                "polling_interval": 0.01,
+                "timeout": 0.05,
+                "retries": 0,
+                "pause_after_error": 0.05,
+            },
+        ]
+    )
     reg = _make_registry()
     # Fail twice (enough to trip a threshold-of-2 breaker), then succeed.
-    transport = _RecoveringTransport(b"\x04\x00\x0A\xFF\xFF", fail_first=2)
+    transport = _RecoveringTransport(b"\x04\x00\x0a\xff\xff", fail_first=2)
     events = []
     collector = Collector(
         topology=topo,
@@ -514,7 +643,7 @@ async def test_on_event_emits_lifecycle_at_verbose_one():
         on_event=lambda level, msg: events.append((level, msg)),
         verbose=1,
         tick_ms=5,
-        error_threshold=2,   # trip after 2 failures
+        error_threshold=2,  # trip after 2 failures
     )
     await collector.start()
     await asyncio.sleep(0.5)
@@ -536,12 +665,21 @@ async def test_on_event_emits_lifecycle_at_verbose_one():
 async def test_on_event_callback_exception_does_not_crash_collector():
     """A buggy hook is best-effort: it must not poison the bus loop."""
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "d", "type": "ION",
-         "polling_interval": 0.05, "timeout": 0.5, "retries": 0},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "d",
+                "type": "ION",
+                "polling_interval": 0.05,
+                "timeout": 0.5,
+                "retries": 0,
+            },
+        ]
+    )
     reg = _make_registry()
-    transport = _StubTransport(b"\x04\x00\x0A\xFF\xFF")
+    transport = _StubTransport(b"\x04\x00\x0a\xff\xff")
 
     def boom(level, msg):
         raise RuntimeError("hook is broken")
@@ -572,10 +710,19 @@ async def test_collector_handles_transport_factory_exception():
     error flows through ``on_error`` and the bus backs off + retries.
     """
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "d1", "type": "ION",
-         "polling_interval": 0.05, "timeout": 1.0, "retries": 0},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "d1",
+                "type": "ION",
+                "polling_interval": 0.05,
+                "timeout": 1.0,
+                "retries": 0,
+            },
+        ]
+    )
     reg = _make_registry()
 
     factory_calls = [0]
@@ -584,7 +731,7 @@ async def test_collector_handles_transport_factory_exception():
         factory_calls[0] += 1
         if factory_calls[0] <= 2:
             raise ValueError("bad URL: " + url)
-        return _StubTransport(b"\x04\x00\x0A\xFF\xFF")
+        return _StubTransport(b"\x04\x00\x0a\xff\xff")
 
     errors = []
     readings = []
@@ -635,10 +782,19 @@ class _DiesAfterTransport(Transport):
 
 async def test_collector_reconnects_after_connection_lost_mid_poll():
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "d1", "type": "ION",
-         "polling_interval": 0.05, "timeout": 1.0, "retries": 0},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "d1",
+                "type": "ION",
+                "polling_interval": 0.05,
+                "timeout": 1.0,
+                "retries": 0,
+            },
+        ]
+    )
     reg = _make_registry()
 
     transports = []
@@ -648,7 +804,7 @@ async def test_collector_reconnects_after_connection_lost_mid_poll():
         # transports succeed normally.
         first = not transports
         t = _DiesAfterTransport(
-            b"\x04\x00\x0A\xFF\xFF",
+            b"\x04\x00\x0a\xff\xff",
             ok_calls=2 if first else 999,
         )
         transports.append(t)
@@ -668,7 +824,7 @@ async def test_collector_reconnects_after_connection_lost_mid_poll():
     await asyncio.sleep(0.4)
     await collector.stop()
 
-    assert_true(len(transports) >= 2)        # at least one reconnect happened
+    assert_true(len(transports) >= 2)  # at least one reconnect happened
     assert_true(transports[0].close_count >= 1)
     # The bus loop reported the connection-level fault.
     assert_true(any(isinstance(e, ModbusConnectionError) for e in bus_errors))
@@ -679,6 +835,7 @@ async def test_collector_reconnects_after_connection_lost_mid_poll():
 # ---------------------------------------------------------------------------
 # Circuit breaker
 # ---------------------------------------------------------------------------
+
 
 class _AlwaysTimeoutTransport(Transport):
     def __init__(self):
@@ -697,10 +854,19 @@ class _AlwaysTimeoutTransport(Transport):
 
 async def test_circuit_breaker_trips_after_threshold_and_holds_device():
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "broken", "type": "ION",
-         "polling_interval": 0.01, "timeout": 0.05, "retries": 0},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "broken",
+                "type": "ION",
+                "polling_interval": 0.01,
+                "timeout": 0.05,
+                "retries": 0,
+            },
+        ]
+    )
     reg = _make_registry()
     transport = _AlwaysTimeoutTransport()
 
@@ -735,11 +901,20 @@ async def test_breaker_cooldown_uses_device_pause_after_error_zero_means_immedia
     hammering even after the threshold is crossed.
     """
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "broken", "type": "ION",
-         "polling_interval": 0.01, "timeout": 0.02, "retries": 0,
-         "pause_after_error": 0},  # explicit 0 -> override Collector default
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "broken",
+                "type": "ION",
+                "polling_interval": 0.01,
+                "timeout": 0.02,
+                "retries": 0,
+                "pause_after_error": 0,
+            },  # explicit 0 -> override Collector default
+        ]
+    )
     reg = _make_registry()
     transport = _AlwaysTimeoutTransport()
 
@@ -758,8 +933,9 @@ async def test_breaker_cooldown_uses_device_pause_after_error_zero_means_immedia
     # Without the device override, send_count would equal error_threshold (3).
     # With pause_after_error=0, the breaker trips but the cooldown is zero,
     # so polling resumes every cycle -- many more than 3 sends in 0.2s.
-    assert_true(transport.send_count > 5,
-                "expected continuous polling, got {}".format(transport.send_count))
+    assert_true(
+        transport.send_count > 5, "expected continuous polling, got {}".format(transport.send_count)
+    )
 
 
 async def test_breaker_cooldown_uses_device_pause_after_error_when_set():
@@ -768,11 +944,20 @@ async def test_breaker_cooldown_uses_device_pause_after_error_when_set():
     Cooldown lives in the topology, not in collector construction.
     """
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "broken", "type": "ION",
-         "polling_interval": 0.01, "timeout": 0.02, "retries": 0,
-         "pause_after_error": 10.0},  # long enough to exceed test window
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "broken",
+                "type": "ION",
+                "polling_interval": 0.01,
+                "timeout": 0.02,
+                "retries": 0,
+                "pause_after_error": 10.0,
+            },  # long enough to exceed test window
+        ]
+    )
     reg = _make_registry()
     transport = _AlwaysTimeoutTransport()
 
@@ -816,13 +1001,22 @@ class _RecoveringTransport(Transport):
 
 async def test_circuit_breaker_resets_on_success():
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "flap", "type": "ION",
-         "polling_interval": 0.01, "timeout": 0.05, "retries": 0},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "flap",
+                "type": "ION",
+                "polling_interval": 0.01,
+                "timeout": 0.05,
+                "retries": 0,
+            },
+        ]
+    )
     reg = _make_registry()
     # Fail twice, then succeed. Threshold is 5 so the breaker never trips.
-    transport = _RecoveringTransport(b"\x04\x00\x0A\xFF\xFF", fail_first=2)
+    transport = _RecoveringTransport(b"\x04\x00\x0a\xff\xff", fail_first=2)
 
     readings = []
     errors = []
@@ -839,13 +1033,14 @@ async def test_circuit_breaker_resets_on_success():
     await asyncio.sleep(0.2)
     await collector.stop()
 
-    assert_equal(len(errors), 2)            # exactly the 2 transient failures
-    assert_true(len(readings) >= 1)         # then success(es)
+    assert_equal(len(errors), 2)  # exactly the 2 transient failures
+    assert_true(len(readings) >= 1)  # then success(es)
 
 
 # ---------------------------------------------------------------------------
 # Retries semantics
 # ---------------------------------------------------------------------------
+
 
 class _CountingTimeoutTransport(Transport):
     def __init__(self):
@@ -872,8 +1067,11 @@ class _RecordingTransport(Transport):
         self.response_pdu = response_pdu
         self.reads = []  # list of (wire_start, quantity)
 
-    async def open(self): pass
-    async def close(self): pass
+    async def open(self):
+        pass
+
+    async def close(self):
+        pass
 
     async def send_receive(self, slave_addr, pdu, timeout_ms=None):
         # PDU for FC3/FC4 is: fc(1) + start(2) + qty(2)
@@ -886,6 +1084,7 @@ class _RecordingTransport(Transport):
 
 async def test_driver_offset_shifts_wire_read_but_not_decode_index():
     import asyncio
+
     # Driver declares frame start 150 with offset 1. Map "v" is at declaration
     # register 168 (idx=18 within the frame). We expect:
     #   * the collector to read wire starting at 149,
@@ -893,11 +1092,15 @@ async def test_driver_offset_shifts_wire_read_but_not_decode_index():
     drv = ModbusDriver(
         name="OFFSETTED",
         offset=1,
-        frames=[Frame(
-            name="f", function=3,
-            start_register=150, register_count=20,
-            maps=[Map(register=168, format="uint16", name="v")],
-        )],
+        frames=[
+            Frame(
+                name="f",
+                function=3,
+                start_register=150,
+                register_count=20,
+                maps=[Map(register=168, format="uint16", name="v")],
+            )
+        ],
     )
     reg = DriverRegistry()
     reg.register(drv)
@@ -905,14 +1108,27 @@ async def test_driver_offset_shifts_wire_read_but_not_decode_index():
     # Build a response whose 20 registers are [0, 1, 2, ..., 19]. decode at
     # idx 18 should therefore yield 18.
     import struct
+
     body = struct.pack(">B" + "H" * 20, 40, *range(20))
     transport = _RecordingTransport(response_pdu=body)
 
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{"node": 1, "name": "d1", "type": "OFFSETTED",
-                     "polling_interval": 10.0, "timeout": 1.0, "retries": 0}],
-    }])
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d1",
+                        "type": "OFFSETTED",
+                        "polling_interval": 10.0,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
 
     readings = []
     collector = Collector(
@@ -929,7 +1145,7 @@ async def test_driver_offset_shifts_wire_read_but_not_decode_index():
 
     assert_true(len(transport.reads) >= 1)
     wire_start, qty = transport.reads[0]
-    assert_equal(wire_start, 149)   # 150 - 1 offset
+    assert_equal(wire_start, 149)  # 150 - 1 offset
     assert_equal(qty, 20)
     # And decode picked the right slot -- idx = 168 - 150 = 18 -> value 18.
     assert_true(len(readings) >= 1)
@@ -938,26 +1154,44 @@ async def test_driver_offset_shifts_wire_read_but_not_decode_index():
 
 async def test_driver_offset_zero_reads_at_declared_start():
     import asyncio
+
     drv = ModbusDriver(
         name="NOOFFSET",
         offset=0,
-        frames=[Frame(
-            name="f", function=3,
-            start_register=100, register_count=2,
-            maps=[Map(register=100, format="uint16", name="v")],
-        )],
+        frames=[
+            Frame(
+                name="f",
+                function=3,
+                start_register=100,
+                register_count=2,
+                maps=[Map(register=100, format="uint16", name="v")],
+            )
+        ],
     )
     reg = DriverRegistry()
     reg.register(drv)
     import struct
+
     body = struct.pack(">BHH", 4, 0x0042, 0)
     transport = _RecordingTransport(response_pdu=body)
 
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{"node": 1, "name": "d", "type": "NOOFFSET",
-                     "polling_interval": 10.0, "timeout": 1.0, "retries": 0}],
-    }])
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "NOOFFSET",
+                        "polling_interval": 10.0,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
     readings = []
     collector = Collector(
         topology=topo,
@@ -978,25 +1212,43 @@ async def test_driver_offset_zero_reads_at_declared_start():
 
 async def test_driver_offset_producing_negative_wire_start_reported_via_on_error():
     import asyncio
+
     drv = ModbusDriver(
         name="BADOFFSET",
         offset=200,  # greater than start_register -> negative wire start
-        frames=[Frame(
-            name="f", function=3,
-            start_register=100, register_count=2,
-            maps=[Map(register=100, format="uint16", name="v")],
-        )],
+        frames=[
+            Frame(
+                name="f",
+                function=3,
+                start_register=100,
+                register_count=2,
+                maps=[Map(register=100, format="uint16", name="v")],
+            )
+        ],
     )
     reg = DriverRegistry()
     reg.register(drv)
     import struct
+
     body = struct.pack(">BHH", 4, 0, 0)
     transport = _RecordingTransport(response_pdu=body)
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{"node": 1, "name": "d", "type": "BADOFFSET",
-                     "polling_interval": 10.0, "timeout": 1.0, "retries": 0}],
-    }])
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "BADOFFSET",
+                        "polling_interval": 10.0,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
     errors = []
     readings = []
     collector = Collector(
@@ -1020,30 +1272,48 @@ async def test_driver_offset_producing_negative_wire_start_reported_via_on_error
 
 async def test_collector_feeds_device_vars_as_topo_to_expressions():
     import asyncio
+
     # Map with scale expression referencing topo.get('tp', 1).
     drv = ModbusDriver(
         name="D",
         offset=0,
-        frames=[Frame(
-            name="f", function=3, start_register=0, register_count=1,
-            maps=[Map(register=0, format="uint16", name="raw",
-                      scale="value * topo.get('tp', 1)")],
-        )],
+        frames=[
+            Frame(
+                name="f",
+                function=3,
+                start_register=0,
+                register_count=1,
+                maps=[
+                    Map(register=0, format="uint16", name="raw", scale="value * topo.get('tp', 1)")
+                ],
+            )
+        ],
     )
     reg = DriverRegistry()
     reg.register(drv)
     import struct
-    body = struct.pack(">BH", 2, 10)   # byte_count + one register value 10
+
+    body = struct.pack(">BH", 2, 10)  # byte_count + one register value 10
     transport = _RecordingTransport(response_pdu=body)
 
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{
-            "node": 1, "name": "d", "type": "D",
-            "polling_interval": 10.0, "timeout": 1.0, "retries": 0,
-            "vars": {"tp": 7},
-        }],
-    }])
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "D",
+                        "polling_interval": 10.0,
+                        "timeout": 1.0,
+                        "retries": 0,
+                        "vars": {"tp": 7},
+                    }
+                ],
+            }
+        ]
+    )
 
     readings = []
     collector = Collector(
@@ -1065,30 +1335,54 @@ async def test_collector_feeds_device_vars_as_topo_to_expressions():
 
 async def test_collector_skips_frame_when_disabled_expression_becomes_truthy():
     import asyncio
+
     # First frame populates kwh_index; second frame's disabled expression
     # skips itself once that value is non-zero.
     drv = ModbusDriver(
         name="D",
         offset=0,
         frames=[
-            Frame(name="primary", function=3, start_register=0, register_count=1,
-                  maps=[Map(register=0, format="uint16", name="kwh_index")]),
-            Frame(name="backup", function=3, start_register=10, register_count=1,
-                  maps=[Map(register=10, format="uint16", name="kwh_index")],
-                  disabled="1 if @kwh_index > 0 else 0"),
+            Frame(
+                name="primary",
+                function=3,
+                start_register=0,
+                register_count=1,
+                maps=[Map(register=0, format="uint16", name="kwh_index")],
+            ),
+            Frame(
+                name="backup",
+                function=3,
+                start_register=10,
+                register_count=1,
+                maps=[Map(register=10, format="uint16", name="kwh_index")],
+                disabled="1 if @kwh_index > 0 else 0",
+            ),
         ],
     )
     reg = DriverRegistry()
     reg.register(drv)
     import struct
+
     # Primary returns 42 (non-zero kwh_index). Backup should never be polled.
     transport = _RecordingTransport(response_pdu=struct.pack(">BH", 2, 42))
 
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{"node": 1, "name": "d", "type": "D",
-                     "polling_interval": 10.0, "timeout": 1.0, "retries": 0}],
-    }])
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "D",
+                        "polling_interval": 10.0,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
 
     collector = Collector(
         topology=topo,
@@ -1109,37 +1403,56 @@ async def test_collector_skips_frame_when_disabled_expression_becomes_truthy():
 
 async def test_device_deny_list_suppresses_persist():
     import asyncio
+
     drv = ModbusDriver(
         name="D",
         offset=0,
-        frames=[Frame(
-            name="f", function=3, start_register=0, register_count=2,
-            maps=[
-                Map(register=0, format="uint16", name="keep", persist="always"),
-                Map(register=1, format="uint16", name="drop", persist="always"),
-            ],
-        )],
+        frames=[
+            Frame(
+                name="f",
+                function=3,
+                start_register=0,
+                register_count=2,
+                maps=[
+                    Map(register=0, format="uint16", name="keep", persist="always"),
+                    Map(register=1, format="uint16", name="drop", persist="always"),
+                ],
+            )
+        ],
     )
     reg = DriverRegistry()
     reg.register(drv)
     import struct
+
     transport = _RecordingTransport(
         response_pdu=struct.pack(">BHH", 4, 111, 222),
     )
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{
-            "node": 1, "name": "d", "type": "D",
-            "polling_interval": 10.0, "timeout": 1.0, "retries": 0,
-            "deny": ["drop"],
-        }],
-    }])
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "D",
+                        "polling_interval": 10.0,
+                        "timeout": 1.0,
+                        "retries": 0,
+                        "deny": ["drop"],
+                    }
+                ],
+            }
+        ]
+    )
     persisted = []
     collector = Collector(
         topology=topo,
         transport_factory=lambda url: transport,
         driver_registry=reg,
-        on_persist=lambda d, f, entries, ts: [persisted.append((m.name, v)) for (m, v, _ts, _r) in entries],
+        on_persist=lambda d, f, entries, ts: [
+            persisted.append((m.name, v)) for (m, v, _ts, _r) in entries
+        ],
         tick_ms=5,
         error_threshold=0,
     )
@@ -1154,13 +1467,26 @@ async def test_device_deny_list_suppresses_persist():
 
 async def test_metrics_record_polls_frames_and_writes():
     import asyncio
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{"node": 1, "name": "d", "type": "ION",
-                     "polling_interval": 0.01, "timeout": 1.0, "retries": 0}],
-    }])
+
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "ION",
+                        "polling_interval": 0.01,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
     reg = _make_registry()
-    transport = _StubTransport(b"\x04\x00\x0A\xFF\xFF")
+    transport = _StubTransport(b"\x04\x00\x0a\xff\xff")
     collector = Collector(
         topology=topo,
         transport_factory=lambda url: transport,
@@ -1192,11 +1518,24 @@ async def test_metrics_record_polls_frames_and_writes():
 
 async def test_metrics_records_write_ok_and_failed():
     import asyncio
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{"node": 1, "name": "d", "type": "ION",
-                     "polling_interval": 0.1, "timeout": 1.0, "retries": 0}],
-    }])
+
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "ION",
+                        "polling_interval": 0.1,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
     reg = _make_registry()
     transport = _WriteRecordingTransport()
     collector = Collector(
@@ -1230,39 +1569,54 @@ class _WriteRecordingTransport(Transport):
         self.writes = []
         self.reads = []
 
-    async def open(self): pass
-    async def close(self): pass
+    async def open(self):
+        pass
+
+    async def close(self):
+        pass
 
     async def send_receive(self, slave_addr, pdu, timeout_ms=None):
         fc = pdu[0]
         if fc in (3, 4):
             # Pretend holding-register read: byte_count=2, one register value
             import struct
+
             self.reads.append((slave_addr, bytes(pdu)))
             return struct.pack(">BH", 2, 0x0042)
         # Write: echo the address + value/qty unchanged.
         self.writes.append((slave_addr, bytes(pdu)))
-        if fc == 5:    # write_single_coil
+        if fc == 5:  # write_single_coil
             return bytes(pdu[1:5])
-        if fc == 6:    # write_single_register
+        if fc == 6:  # write_single_register
             return bytes(pdu[1:5])
-        if fc == 15:   # write_multiple_coils
+        if fc == 15:  # write_multiple_coils
             return bytes(pdu[1:5])
-        if fc == 16:   # write_multiple_registers
+        if fc == 16:  # write_multiple_registers
             return bytes(pdu[1:5])
         raise NotImplementedError(fc)
 
 
 async def test_submit_write_executes_between_polls_and_resolves_future():
     import asyncio
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "pause_after_error": 0.05,
-        "devices": [
-            {"node": 7, "name": "d", "type": "ION",
-             "polling_interval": 0.05, "timeout": 1.0, "retries": 0},
-        ],
-    }])
+
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "pause_after_error": 0.05,
+                "devices": [
+                    {
+                        "node": 7,
+                        "name": "d",
+                        "type": "ION",
+                        "polling_interval": 0.05,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    },
+                ],
+            }
+        ]
+    )
     reg = _make_registry()
     transport = _WriteRecordingTransport()
 
@@ -1275,8 +1629,7 @@ async def test_submit_write_executes_between_polls_and_resolves_future():
     await collector.start()
     device = topo.buses[0].devices[0]
     # Submit a write_single_register.
-    fut = collector.submit_write(device, function_code=6,
-                                 register=0x10, value=0x1234)
+    fut = collector.submit_write(device, function_code=6, register=0x10, value=0x1234)
     result = await asyncio.wait_for(fut, timeout=1.0)
     await collector.stop()
 
@@ -1289,11 +1642,23 @@ async def test_submit_write_executes_between_polls_and_resolves_future():
 
 
 async def test_submit_write_rejects_unknown_device():
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{"node": 1, "name": "d", "type": "ION",
-                     "polling_interval": 1.0, "timeout": 1.0, "retries": 0}],
-    }])
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "ION",
+                        "polling_interval": 1.0,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
     reg = _make_registry()
     collector = Collector(
         topology=topo,
@@ -1314,11 +1679,24 @@ async def test_submit_write_rejects_unknown_device():
 
 async def test_submit_write_supports_all_four_write_function_codes():
     import asyncio
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{"node": 1, "name": "d", "type": "ION",
-                     "polling_interval": 0.05, "timeout": 1.0, "retries": 0}],
-    }])
+
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "ION",
+                        "polling_interval": 0.05,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
     reg = _make_registry()
     transport = _WriteRecordingTransport()
     collector = Collector(
@@ -1355,12 +1733,21 @@ def test_comm_state_constants_have_expected_values():
 
 async def test_on_state_change_fires_unknown_to_online_on_first_success():
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "d", "type": "ION",
-         "polling_interval": 0.01, "timeout": 1.0, "retries": 0},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "d",
+                "type": "ION",
+                "polling_interval": 0.01,
+                "timeout": 1.0,
+                "retries": 0,
+            },
+        ]
+    )
     reg = _make_registry()
-    transport = _StubTransport(b"\x04\x00\x0A\xFF\xFF")
+    transport = _StubTransport(b"\x04\x00\x0a\xff\xff")
 
     events = []
     collector = Collector(
@@ -1386,10 +1773,19 @@ async def test_on_state_change_fires_unknown_to_online_on_first_success():
 
 async def test_on_state_change_fires_online_to_offline_after_threshold():
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "d", "type": "ION",
-         "polling_interval": 0.01, "timeout": 0.05, "retries": 0},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "d",
+                "type": "ION",
+                "polling_interval": 0.01,
+                "timeout": 0.05,
+                "retries": 0,
+            },
+        ]
+    )
     reg = _make_registry()
     transport = _AlwaysTimeoutTransport()
 
@@ -1417,16 +1813,25 @@ async def test_on_state_change_fires_online_to_offline_after_threshold():
 
 async def test_on_state_change_fires_offline_to_online_on_recovery():
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "d", "type": "ION",
-         "polling_interval": 0.01, "timeout": 0.05, "retries": 0},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "d",
+                "type": "ION",
+                "polling_interval": 0.01,
+                "timeout": 0.05,
+                "retries": 0,
+            },
+        ]
+    )
     reg = _make_registry()
     # Fail first 4 attempts then succeed forever. Threshold=3 -> OFFLINE after
     # 3 failures. Circuit breaker skip is 0.05s so it retries quickly; 4th
     # attempt fails (not quite enough fails to hit threshold twice cleanly),
     # then all subsequent attempts succeed -> ONLINE.
-    transport = _RecoveringTransport(b"\x04\x00\x0A\xFF\xFF", fail_first=4)
+    transport = _RecoveringTransport(b"\x04\x00\x0a\xff\xff", fail_first=4)
 
     events = []
     collector = Collector(
@@ -1447,31 +1852,57 @@ async def test_on_state_change_fires_offline_to_online_on_recovery():
     assert_true(CommState.OFFLINE in new_states)
     assert_true(CommState.ONLINE in new_states)
     # ONLINE comes after OFFLINE somewhere in the sequence.
-    assert_true(new_states.index(CommState.ONLINE)
-                > new_states.index(CommState.OFFLINE))
+    assert_true(new_states.index(CommState.ONLINE) > new_states.index(CommState.OFFLINE))
 
 
 async def test_map_min_max_filter_suppresses_out_of_range_persist():
     import asyncio
+
     drv = ModbusDriver(
         name="D",
         offset=0,
-        frames=[Frame(
-            name="f", function=3, start_register=0, register_count=1,
-            maps=[Map(register=0, format="uint16", name="v",
-                      persist="always", minimum=50, maximum=100)],
-        )],
+        frames=[
+            Frame(
+                name="f",
+                function=3,
+                start_register=0,
+                register_count=1,
+                maps=[
+                    Map(
+                        register=0,
+                        format="uint16",
+                        name="v",
+                        persist="always",
+                        minimum=50,
+                        maximum=100,
+                    )
+                ],
+            )
+        ],
     )
     reg = DriverRegistry()
     reg.register(drv)
     import struct
+
     # Value 10 is below minimum -> should be suppressed.
     transport = _RecordingTransport(response_pdu=struct.pack(">BH", 2, 10))
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{"node": 1, "name": "d", "type": "D",
-                     "polling_interval": 10.0, "timeout": 1.0, "retries": 0}],
-    }])
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "D",
+                        "polling_interval": 10.0,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
     persisted = []
     collector = Collector(
         topology=topo,
@@ -1490,25 +1921,43 @@ async def test_map_min_max_filter_suppresses_out_of_range_persist():
 
 async def test_on_raw_registers_fires_before_decode_with_full_list():
     import asyncio
+
     drv = ModbusDriver(
         name="RAW",
         offset=0,
-        frames=[Frame(
-            name="f", function=3,
-            start_register=0, register_count=3,
-            maps=[Map(register=0, format="uint16", name="v")],
-        )],
+        frames=[
+            Frame(
+                name="f",
+                function=3,
+                start_register=0,
+                register_count=3,
+                maps=[Map(register=0, format="uint16", name="v")],
+            )
+        ],
     )
     reg = DriverRegistry()
     reg.register(drv)
     import struct
+
     body = struct.pack(">BHHH", 6, 0x1111, 0x2222, 0x3333)
     transport = _RecordingTransport(response_pdu=body)
-    topo = Topology.from_list([{
-        "name": "tcp://stub",
-        "devices": [{"node": 1, "name": "d", "type": "RAW",
-                     "polling_interval": 10.0, "timeout": 1.0, "retries": 0}],
-    }])
+    topo = Topology.from_list(
+        [
+            {
+                "name": "tcp://stub",
+                "devices": [
+                    {
+                        "node": 1,
+                        "name": "d",
+                        "type": "RAW",
+                        "polling_interval": 10.0,
+                        "timeout": 1.0,
+                        "retries": 0,
+                    }
+                ],
+            }
+        ]
+    )
     raw_events = []
     collector = Collector(
         topology=topo,
@@ -1528,13 +1977,21 @@ async def test_on_raw_registers_fires_before_decode_with_full_list():
 
 async def test_retries_n_means_n_plus_one_attempts():
     import asyncio
+
     # device.retries=2 -> 3 attempts per frame read.
-    topo = _bus_for([
-        {"node": 1, "name": "d", "type": "ION",
-         "polling_interval": 10.0,  # only one poll cycle in test window
-         "timeout": 0.05, "retries": 2,
-         "pause_after_error": 0.0},
-    ])
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "d",
+                "type": "ION",
+                "polling_interval": 10.0,  # only one poll cycle in test window
+                "timeout": 0.05,
+                "retries": 2,
+                "pause_after_error": 0.0,
+            },
+        ]
+    )
     reg = _make_registry()
     transport = _CountingTimeoutTransport()
     collector = Collector(
@@ -1567,12 +2024,20 @@ async def test_pause_after_error_skipped_after_last_attempt():
     import asyncio
 
     from mpmodbus._compat import ticks_diff, ticks_ms
-    topo = _bus_for([
-        {"node": 1, "name": "d", "type": "ION",
-         "polling_interval": 10.0,  # only one poll cycle in window
-         "timeout": 0.02, "retries": 2,
-         "pause_after_error": 0.08},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "d",
+                "type": "ION",
+                "polling_interval": 10.0,  # only one poll cycle in window
+                "timeout": 0.02,
+                "retries": 2,
+                "pause_after_error": 0.08,
+            },
+        ]
+    )
     reg = _make_registry()
     transport = _CountingTimeoutTransport()
     collector = Collector(
@@ -1595,8 +2060,7 @@ async def test_pause_after_error_skipped_after_last_attempt():
     assert_equal(transport.send_count, 3)
     # 220 ms is the new ceiling; 300 ms was the old bug. Use 280 ms as a
     # tolerant cutoff that still rejects the regression.
-    assert_true(elapsed < 0.28,
-                "expected <0.28s, got {:.3f}s".format(elapsed))
+    assert_true(elapsed < 0.28, "expected <0.28s, got {:.3f}s".format(elapsed))
 
 
 def _make_two_frame_registry():
@@ -1604,10 +2068,20 @@ def _make_two_frame_registry():
     drv = ModbusDriver(
         name="ION",
         frames=[
-            Frame(name="A", function=3, start_register=0, register_count=2,
-                  maps=[Map(register=0, format="uint16", name="v")]),
-            Frame(name="B", function=3, start_register=10, register_count=2,
-                  maps=[Map(register=10, format="uint16", name="w")]),
+            Frame(
+                name="A",
+                function=3,
+                start_register=0,
+                register_count=2,
+                maps=[Map(register=0, format="uint16", name="v")],
+            ),
+            Frame(
+                name="B",
+                function=3,
+                start_register=10,
+                register_count=2,
+                maps=[Map(register=10, format="uint16", name="w")],
+            ),
         ],
     )
     reg = DriverRegistry()
@@ -1624,12 +2098,20 @@ async def test_failed_frame_skips_remaining_frames_for_this_cycle():
     ``n_frames * retries * timeout`` of dead time per poll.
     """
     import asyncio
-    topo = _bus_for([
-        {"node": 1, "name": "d", "type": "ION",
-         "polling_interval": 10.0,
-         "timeout": 0.02, "retries": 1,
-         "pause_after_error": 0.0},
-    ])
+
+    topo = _bus_for(
+        [
+            {
+                "node": 1,
+                "name": "d",
+                "type": "ION",
+                "polling_interval": 10.0,
+                "timeout": 0.02,
+                "retries": 1,
+                "pause_after_error": 0.0,
+            },
+        ]
+    )
     reg = _make_two_frame_registry()
     transport = _CountingTimeoutTransport()
     collector = Collector(

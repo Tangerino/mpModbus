@@ -17,6 +17,7 @@ def _feed(acc, values, start_ts=0.0, step=1.0):
 # CURRENT / LAST / default
 # ---------------------------------------------------------------------------
 
+
 def test_current_returns_latest_value():
     acc = make_accumulator(Aggregation.CURRENT)
     _feed(acc, [1, 2, 3])
@@ -41,6 +42,7 @@ def test_current_reset_is_noop_keeps_last():
 # ---------------------------------------------------------------------------
 # SUM
 # ---------------------------------------------------------------------------
+
 
 def test_sum_accumulates_numeric_values():
     acc = make_accumulator(Aggregation.SUM)
@@ -67,6 +69,7 @@ def test_sum_ignores_non_numeric_but_keeps_last_for_empty_window():
 # COUNT
 # ---------------------------------------------------------------------------
 
+
 def test_count_increments_with_every_add():
     acc = make_accumulator(Aggregation.COUNT)
     _feed(acc, [1, "x", None, 2.5])
@@ -83,6 +86,7 @@ def test_count_reset_restarts_from_zero():
 # ---------------------------------------------------------------------------
 # MAX / MIN
 # ---------------------------------------------------------------------------
+
 
 def test_max_tracks_highest_numeric():
     acc = make_accumulator(Aggregation.MAX)
@@ -115,6 +119,7 @@ def test_min_handles_negative_values():
 # AVG
 # ---------------------------------------------------------------------------
 
+
 def test_avg_divides_sum_by_count():
     acc = make_accumulator(Aggregation.AVG)
     _feed(acc, [10, 20, 30])
@@ -139,6 +144,7 @@ def test_avg_returns_last_when_no_numeric_yet():
 # DELTA
 # ---------------------------------------------------------------------------
 
+
 def test_delta_is_last_minus_initial():
     acc = make_accumulator(Aggregation.DELTA)
     _feed(acc, [100, 110, 115, 125])
@@ -156,10 +162,10 @@ def test_delta_reset_carries_last_as_new_initial():
     # window's delta is (new_last - prev_last) -- per-window delta without
     # gaps across reset boundaries.
     acc = make_accumulator(Aggregation.DELTA)
-    _feed(acc, [100, 110])      # window 1: delta = 10
+    _feed(acc, [100, 110])  # window 1: delta = 10
     assert_equal(acc.current(), 10)
     acc.reset()
-    _feed(acc, [115])           # window 2: delta = 115 - 110 = 5
+    _feed(acc, [115])  # window 2: delta = 115 - 110 = 5
     assert_equal(acc.current(), 5)
 
 
@@ -173,6 +179,7 @@ def test_delta_non_numeric_returns_none():
 # Factory
 # ---------------------------------------------------------------------------
 
+
 def test_factory_returns_current_for_expression_agg():
     acc = make_accumulator(Aggregation.EXPRESSION)
     _feed(acc, [42])
@@ -182,6 +189,7 @@ def test_factory_returns_current_for_expression_agg():
 # ---------------------------------------------------------------------------
 # TON / TOFF
 # ---------------------------------------------------------------------------
+
 
 def test_ton_accumulates_seconds_while_truthy():
     acc = make_accumulator(Aggregation.TON)
@@ -198,12 +206,12 @@ def test_ton_accumulates_seconds_while_truthy():
 
 def test_ton_ignores_falsy_intervals():
     acc = make_accumulator(Aggregation.TON)
-    acc.add(True, 100.0)     # primes timer, elapsed 0
-    acc.add(True, 110.0)     # +10s -> 10
-    acc.add(False, 120.0)    # falsy -> no change to ton
-    acc.add(False, 130.0)    # still falsy
-    acc.add(True, 140.0)     # timer was reset while falsy -> re-prime, +0
-    acc.add(True, 150.0)     # +10s total 20
+    acc.add(True, 100.0)  # primes timer, elapsed 0
+    acc.add(True, 110.0)  # +10s -> 10
+    acc.add(False, 120.0)  # falsy -> no change to ton
+    acc.add(False, 130.0)  # still falsy
+    acc.add(True, 140.0)  # timer was reset while falsy -> re-prime, +0
+    acc.add(True, 150.0)  # +10s total 20
     assert_equal(acc.current(), 20)
 
 
@@ -214,7 +222,7 @@ def test_ton_reset_clears_counter():
     assert_equal(acc.current(), 10)
     acc.reset()
     assert_equal(acc.current(), 0)
-    acc.add(True, 200.0)     # re-primes
+    acc.add(True, 200.0)  # re-primes
     acc.add(True, 205.0)
     assert_equal(acc.current(), 5)
 
@@ -229,9 +237,9 @@ def test_toff_accumulates_seconds_while_falsy():
 def test_toff_ignores_truthy_intervals():
     acc = make_accumulator(Aggregation.TOFF)
     acc.add(False, 0.0)
-    acc.add(False, 5.0)      # +5s
-    acc.add(True, 10.0)      # truthy -> no change
-    acc.add(True, 15.0)      # still truthy
-    acc.add(False, 20.0)     # re-prime timer while falsy
-    acc.add(False, 25.0)     # +5s total 10
+    acc.add(False, 5.0)  # +5s
+    acc.add(True, 10.0)  # truthy -> no change
+    acc.add(True, 15.0)  # still truthy
+    acc.add(False, 20.0)  # re-prime timer while falsy
+    acc.add(False, 25.0)  # +5s total 10
     assert_equal(acc.current(), 10)

@@ -70,10 +70,10 @@ def make_on_persist(db):
         db.execute(
             "INSERT INTO readings (ts, device, frame, point, value, reason, unit)"
             " VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (ts, device.name, frame.name, map_.name, str(value),
-             reason, map_.unit_symbol or ""),
+            (ts, device.name, frame.name, map_.name, str(value), reason, map_.unit_symbol or ""),
         )
         db.commit()
+
     return on_persist
 
 
@@ -84,8 +84,7 @@ def on_error(device, frame, exc):
 
 
 def on_state_change(device, old, new):
-    print("STATE {} {} -> {}".format(
-        device.name, comm_state_name(old), comm_state_name(new)))
+    print("STATE {} {} -> {}".format(device.name, comm_state_name(old), comm_state_name(new)))
 
 
 def parse_bus_url(url, default_port=502):
@@ -103,6 +102,7 @@ def make_transport_factory():
         if scheme != "modbus_tcp":
             raise ValueError("this example only handles modbus_tcp://")
         return TCPTransport(host, port=port, response_timeout_ms=3000)
+
     return factory
 
 
@@ -131,18 +131,14 @@ def main():
     p.add_argument("--project", default=DEFAULT_PROJECT)
     p.add_argument("--topology", default=None)
     p.add_argument("--db", default=DEFAULT_DB)
-    p.add_argument("--duration", type=float, default=0.0,
-                   help="seconds; 0 means run until Ctrl+C")
+    p.add_argument("--duration", type=float, default=0.0, help="seconds; 0 means run until Ctrl+C")
     args = p.parse_args()
 
-    topology_path = args.topology or os.path.join(
-        args.project, "topologies", "topology.json")
+    topology_path = args.topology or os.path.join(args.project, "topologies", "topology.json")
     drivers_dir = os.path.join(args.project, "drivers")
 
     topology = load_topology_file(topology_path)
-    drivers, _, failed, unresolved = load_drivers_for_topology(
-        drivers_dir, topology
-    )
+    drivers, _, failed, unresolved = load_drivers_for_topology(drivers_dir, topology)
     for path, exc in failed:
         print("driver load failed: {}: {}".format(path, exc))
     if unresolved:
@@ -158,9 +154,7 @@ def main():
         print("\ninterrupted")
     finally:
         # A small summary pulled back out of SQLite to show what got written.
-        row = db.execute(
-            "SELECT COUNT(*), MIN(ts), MAX(ts) FROM readings"
-        ).fetchone()
+        row = db.execute("SELECT COUNT(*), MIN(ts), MAX(ts) FROM readings").fetchone()
         n, tmin, tmax = row
         print("{} rows written; first ts={} last ts={}".format(n, tmin, tmax))
         db.close()

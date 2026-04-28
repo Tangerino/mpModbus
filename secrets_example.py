@@ -27,7 +27,7 @@ SYNC_NTP = True
 
 # Optional: override the default NTP host. Leave None to use whatever
 # ``ntptime`` uses by default (usually ``pool.ntp.org``).
-NTP_HOST = None            # e.g. "a.ntp.br"
+NTP_HOST = None  # e.g. "a.ntp.br"
 
 # --- Topology choice -------------------------------------------------------
 #
