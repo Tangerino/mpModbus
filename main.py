@@ -229,6 +229,66 @@ def setup_network_micropython() -> None:
 # ---------------------------------------------------------------------------
 
 
+def _print_summary(ctx) -> None:
+    """Compact runtime-stats dump for the post-Ctrl-C / end-of-duration
+    path. Reads ``ctx.stats()`` (see ``Collector.metrics()`` for the shape)
+    and prints buses / devices / frames / writes, skipping empty sections.
+    """
+    s = ctx.stats()
+    print()
+    print("=" * 60)
+    print("session summary")
+    print("=" * 60)
+
+    buses = s.get("buses") or {}
+    if buses:
+        print("buses:")
+        for url, b in buses.items():
+            print(
+                "  {:<40} opens={} fails={} reconns={}".format(
+                    url, b.get("opens", 0), b.get("open_failures", 0), b.get("reconnects", 0)
+                )
+            )
+
+    devices = s.get("devices") or {}
+    if devices:
+        print("devices:")
+        for name, d in devices.items():
+            print(
+                "  {:<28} polls={} ok={} err={} states={}".format(
+                    name,
+                    d.get("polls", 0),
+                    d.get("successes", 0),
+                    d.get("errors", 0),
+                    d.get("state_transitions", 0),
+                )
+            )
+
+    frames = s.get("frames") or {}
+    if frames:
+        print("frames:")
+        for key, f in frames.items():
+            reads = f.get("reads", 0)
+            avg = (f.get("total_read_ms", 0) // reads) if reads else 0
+            print(
+                "  {:<32} reads={} rerr={} derr={} avg={}ms".format(
+                    key,
+                    reads,
+                    f.get("read_errors", 0),
+                    f.get("decode_errors", 0),
+                    avg,
+                )
+            )
+
+    w = s.get("writes") or {}
+    if w.get("submitted", 0) or w.get("ok", 0) or w.get("failed", 0):
+        print(
+            "writes: submitted={} ok={} failed={}".format(
+                w.get("submitted", 0), w.get("ok", 0), w.get("failed", 0)
+            )
+        )
+
+
 def run() -> None:
     if IS_MICROPYTHON:
         setup_network_micropython()
@@ -247,8 +307,13 @@ def run() -> None:
         on_error=on_error,
     )
     # Blocks until Ctrl-C; the controller's bounded shutdown takes care
-    # of closing transports cleanly.
-    ctx.run()
+    # of closing transports cleanly. Once it returns we print a summary
+    # so the operator can see what happened during the session before
+    # falling back to the shell / REPL.
+    try:
+        ctx.run()
+    finally:
+        _print_summary(ctx)
 
 
 if __name__ == "__main__":
