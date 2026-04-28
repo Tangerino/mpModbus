@@ -1,9 +1,13 @@
+<img src="assets/avatars/bus-topology.svg" alt="mpModbus logo" width="96" align="left">
+
 # mpModbus
 
 [![CI](https://github.com/Tangerino/mpModbus/actions/workflows/ci.yml/badge.svg)](https://github.com/Tangerino/mpModbus/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![MicroPython 1.21+](https://img.shields.io/badge/micropython-1.21+-blue.svg)](https://micropython.org/)
+
+<br clear="left">
 
 **A Modbus library that runs unchanged on CPython and MicroPython — and treats production data collection as a first-class concern.**
 
