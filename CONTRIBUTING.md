@@ -115,6 +115,27 @@ make -C ~/micropython/ports/unix
   workflow changes.
 - Tests for the new behaviour, please. Regression tests for bug fixes.
 
+## Releasing
+
+CI exercises the hermetic suite under CPython 3.11/3.12/3.13 and the
+**MicroPython unix port** (same VM, same stdlib subset, no real
+hardware). That covers ~95% of MicroPython-specific bugs but cannot
+exercise ESP32-only behaviour (UART hardware FIFO, RS-485 wiring,
+Wi-Fi, RAM pressure). Before tagging a release:
+
+1. CI green on `main`.
+2. **Manual on-device verification**: deploy to a real ESP32 with
+   `./deploy_esp32.sh`, run `import run_tests; run_tests.main()` -- all
+   tests must pass on-board. Then run `import main; main.run()` against
+   the actual meter and confirm one full poll cycle of the topology
+   (READ + PERSIST + STATE transitions to ONLINE).
+3. `CHANGELOG.md` cleaned up: `## [Unreleased]` block becomes the new
+   version section, dated.
+4. `git tag -a vX.Y.Z -m "vX.Y.Z"` and `git push origin vX.Y.Z`.
+
+If you don't have ESP32 hardware, that's fine -- flag it on the PR and
+the maintainer will run step 2 before tagging.
+
 ## License
 
 By contributing, you agree your contribution is licensed under the MIT

@@ -38,35 +38,20 @@ jobs:
         run: python run_tests.py
 
   test-micropython:
+    # Runs the hermetic suite against the MicroPython unix port. This
+    # catches the vast majority of MP-specific issues -- stdlib gaps,
+    # integer/float quirks, asyncio differences -- but does NOT exercise
+    # ESP32-specific behaviour (UART hardware FIFO, RS-485 wiring, Wi-Fi,
+    # RAM pressure). Real-hardware verification is documented in
+    # ``docs/test_on_device.md`` and is part of the pre-tag release
+    # checklist, not CI.
     name: Tests on MicroPython
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Cache MicroPython unix port
-        id: cache-mp
-        uses: actions/cache@v4
+      - name: Set up MicroPython unix port
+        uses: BrianPugh/setup-micropython@v2
         with:
-          # Cache the entire mpy build dir keyed by the upstream tag below.
-          # Bump the tag to refresh the cache (and to test on a newer MP).
-          path: ~/micropython
-          key: micropython-v1.22.0-ubuntu-latest
-      - name: Install build deps
-        if: steps.cache-mp.outputs.cache-hit != 'true'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential libffi-dev pkg-config
-      - name: Build MicroPython unix port
-        if: steps.cache-mp.outputs.cache-hit != 'true'
-        run: |
-          git clone --branch v1.22.0 --depth 1 \
-            https://github.com/micropython/micropython.git ~/micropython
-          make -C ~/micropython/mpy-cross
-          make -C ~/micropython/ports/unix submodules
-          make -C ~/micropython/ports/unix
-      - name: Symlink micropython into PATH
-        run: |
-          mkdir -p ~/.local/bin
-          ln -sf ~/micropython/ports/unix/build-standard/micropython ~/.local/bin/micropython
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          reference: v1.22.0
       - name: Run hermetic test suite under MicroPython
         run: micropython run_tests.py
