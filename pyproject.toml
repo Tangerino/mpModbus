@@ -21,14 +21,12 @@ keywords = [
     "industrial",
     "scada",
 ]
-# License intentionally unset until the open-source-release decision is made.
-# When chosen, add:
-#   license = { file = "LICENSE" }
-# and one of the SPDX identifiers to classifiers.
+license = { file = "LICENSE" }
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: Manufacturing",
+    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
