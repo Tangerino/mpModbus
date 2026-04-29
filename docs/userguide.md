@@ -314,7 +314,7 @@ driver = ModbusDriver.from_dict(json.load(open("ION7650.json")))
 | `enabled` | `false` skips the device in the poll loop |
 | `polling_interval` | Seconds between full poll cycles |
 | `timeout` | Per-attempt response timeout (seconds) |
-| `retries` | Additional attempts on top of the first; `retries=2` → 3 attempts max |
+| `retries` | Additional attempts on top of the first; `retries=2` → 3 attempts max before the breaker counter ticks once |
 | `pause_after_error` | Inter-retry pause **and** breaker cooldown when set; see [Reconnect + circuit breaker](#reconnect--circuit-breaker) |
 | `vars` | Per-device dict surfaced as `topo` in expressions (CT/PT ratios, etc.) |
 | `deny` | List of point names to suppress from `on_persist` |
@@ -379,7 +379,7 @@ Two safety nets:
 
    > The `transport_factory` must return a **new** Transport each call. Don't cache.
 
-2. **Per-device circuit breaker.** After `error_threshold` (default 5) consecutive failures, the device is parked in `CommState.OFFLINE` for a cooldown period. A single subsequent success resets the breaker and transitions back to `ONLINE`. `ModbusConnectionError` bypasses the breaker (triggers a reconnect instead).
+2. **Per-device circuit breaker.** After `error_threshold` (default 5) consecutive **failed poll cycles** — i.e. all `device.retries + 1` attempts of a frame failed; the breaker counts cycles, not individual wire attempts — the device is parked in `CommState.OFFLINE` for a cooldown period. A single subsequent success resets the breaker and transitions back to `ONLINE`. `ModbusConnectionError` bypasses the breaker (triggers a reconnect instead).
 
    **Cooldown precedence:**
 
@@ -405,6 +405,8 @@ Two safety nets:
 ## Persist pipeline
 
 The persist pipeline is the **storage-grade feed** — filtered per each map's `persist` policy. It's what you plumb into SQLite / InfluxDB / MQTT.
+
+> For the MQTT case specifically, [aiomqttc](https://github.com/Tangerino/aiomqttc) is async and runs on both CPython and MicroPython, so it slots into an `on_persist` callback without dragging a second runtime model into the project.
 
 ```
 on_persist(device, frame, entries, ts)
@@ -497,6 +499,8 @@ List of point names to suppress even when their policy would fire:
 ```
 
 Useful when a driver you can't (or don't want to) edit declares points you have no interest in persisting, without having to fork the driver.
+
+A common case is a solar inverter driver that covers every supported PV string (say, 8 inputs) being deployed on a site where only 2 or 3 strings are physically wired. The unwired channels read zeros or noise; listing them in `deny` keeps them out of storage without forking the driver, and per-installation tweaks stay in the topology JSON where they belong.
 
 ---
 

@@ -101,6 +101,14 @@ ruff check --fix .           # auto-fix the easy ones
 
 Configured in `pyproject.toml`. The `ARG` ruleset is enabled — declared-but-unread function arguments are flagged. Type annotations stick to built-in types only (no `typing` imports, since that module doesn't exist on MicroPython).
 
+## Related projects
+
+- [aiomqttc](https://github.com/Tangerino/aiomqttc) — async MQTT client that also runs on both CPython and MicroPython. Pairs cleanly with `on_persist` if you want to push collected data to an MQTT broker without bringing a second runtime model into the project.
+
+## Acknowledgments
+
+Developed with AI assistance (Claude Code) — used during implementation for refactoring, test scaffolding, documentation passes, and the CPython/MicroPython compatibility work. Architecture, public API design, code review, and the quality bar (lint, 298-test suite, CI matrix) are owned by the maintainer.
+
 ## License
 
 MIT — see [`LICENSE`](LICENSE). Use it, fork it, ship it in commercial products, no royalties, no strings. The only ask: keep the copyright notice in derivative source.
