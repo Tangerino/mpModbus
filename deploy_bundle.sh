@@ -11,6 +11,7 @@
 #     config/topologies/*.json                              COPY_CONFIG=1
 #     config/drivers/<type>.json   only those referenced    COPY_CONFIG=1
 #     secrets.py                                            COPY_SECRETS=1
+#     tests/, run_tests_bundle.py                           COPY_TESTS=1   (off by default)
 #
 # Plus, before upload:
 #     - mpmodbus_bundle.py is regenerated from source (build_bundle.py).
@@ -22,6 +23,7 @@
 #     SERIAL=/dev/cu.usbserial-XYZ ./deploy_bundle.sh
 #     KEEP_NAME=1 ./deploy_bundle.sh                        # keep filename mpmodbus_bundle.py
 #     COPY_SECRETS=0 ./deploy_bundle.sh                     # skip pushing creds
+#     COPY_TESTS=1 ./deploy_bundle.sh                       # also push tests/ + run_tests_bundle.py
 #     CLEAN_PKG=0 ./deploy_bundle.sh                        # leave :mpmodbus/ in place
 #
 # Run from the repository root.
@@ -47,6 +49,13 @@ CLEAN_PKG="${CLEAN_PKG:-1}"
 COPY_MAIN="${COPY_MAIN:-1}"
 COPY_CONFIG="${COPY_CONFIG:-1}"
 COPY_SECRETS="${COPY_SECRETS:-1}"
+
+# On-device parity test: push tests/ + run_tests_bundle.py so the full suite
+# can run against the bundle on the board. Off by default -- keeps the deploy
+# small. Opt in when you want the strongest signal that the bundle works on
+# the actual silicon (not just the unix-port MicroPython):
+#     COPY_TESTS=1 ./deploy_bundle.sh
+COPY_TESTS="${COPY_TESTS:-0}"
 # ───────────────────────────────────────────────────────────────────────────
 
 
@@ -328,6 +337,21 @@ if [[ "$COPY_SECRETS" == "1" ]]; then
     fi
 fi
 
+# Optional: push tests/ + run_tests_bundle.py so the full 298-test suite can
+# run against the bundle on the device.
+if [[ "$COPY_TESTS" == "1" ]]; then
+    missing=0
+    [[ -d tests ]]                 || { echo "WARN: COPY_TESTS=1 but ./tests/ is missing; skipping." >&2; missing=1; }
+    [[ -f run_tests_bundle.py ]]   || { echo "WARN: COPY_TESTS=1 but ./run_tests_bundle.py is missing; skipping." >&2; missing=1; }
+    if [[ "$missing" == "0" ]]; then
+        # Strip CPython bytecode / OS junk so it doesn't land on the board.
+        find tests -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
+        find tests -type f -name ".DS_Store" -delete 2>/dev/null || true
+        mpremote_args+=(+ cp -r tests : + cp run_tests_bundle.py :)
+        summary+=", tests/, run_tests_bundle.py"
+    fi
+fi
+
 mpremote_args+=(+ ls /)
 
 echo "→ Target: $SERIAL"
@@ -363,7 +387,10 @@ if [[ "$COPY_MAIN" == "1" && -f main.py ]]; then
     echo "      >>> import main; main.run()                      # sample (Wi-Fi + Collector)"
 fi
 if [[ "$COPY_MAIN" == "1" && -f main_bundle.py ]]; then
-    echo "      >>> import main_bundle; main_bundle.run()        # minimal TCP example"
+    echo "      >>> import main_bundle; main_bundle.run()        # bundle-aware Collector demo"
+fi
+if [[ "$COPY_TESTS" == "1" && -d tests && -f run_tests_bundle.py ]]; then
+    echo "      >>> import run_tests_bundle; run_tests_bundle.main()  # full 298-test suite vs bundle"
 fi
 if [[ "$KEEP_NAME" == "1" ]]; then
     echo "      >>> import mpmodbus_bundle as mpmodbus           # confirm bundle loaded"

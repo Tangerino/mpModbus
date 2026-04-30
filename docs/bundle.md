@@ -57,6 +57,7 @@ Mirrors `deploy_esp32.sh`'s contract: all remote-side options ON by default, ove
 | `COPY_MAIN` | `1` | Push `main.py` and `main_bundle.py` (the runnable demos at board root). |
 | `COPY_CONFIG` | `1` | Push slim `config/` — every topology + only the drivers a topology references. |
 | `COPY_SECRETS` | `1` | Push `secrets.py`. Lints the file first for typos in known names (`QUITE` → `QUIET`, etc.). |
+| `COPY_TESTS` | `0` | Push `tests/` + `run_tests_bundle.py`. Opt in for the strongest signal: full 298-test suite running against the bundle on the actual silicon (`>>> import run_tests_bundle; run_tests_bundle.main()`). Off by default to keep deploy small. |
 
 The script always rebuilds the bundle from source before uploading, so you can't deploy a stale artifact by accident.
 
