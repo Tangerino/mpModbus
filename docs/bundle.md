@@ -12,6 +12,7 @@ The layered package is still the canonical source. The bundle is built from it a
 | You want `import mpmodbus.crc` (submodule paths) | You want one `mpremote cp` instead of staging a tree |
 | You're running the test suite from source | You're vendoring mpmodbus into another project |
 | You care about the per-layer import boundary | You don't, and one file is just simpler |
+| You wire up updates by reflashing or pushing a tree | You ship **OTA updates** — one file, atomic write, easy hash/version check, no partial-tree-on-flash failure mode |
 
 You can ship both: `deploy_bundle.sh` removes any pre-existing `:mpmodbus/` package directory before uploading the bundle, so the two never shadow each other.
 
