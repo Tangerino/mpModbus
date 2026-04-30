@@ -68,6 +68,7 @@ While the version is `0.x` the public API may still change between minor version
 - **[`docs/userguide.md`](docs/userguide.md)** — full walkthrough: URLs, drivers, topologies, persist policies, aggregations, expressions, the lifecycle API. Start here.
 - **[`docs/driver_authoring.md`](docs/driver_authoring.md)** — turning a vendor's Modbus register manual into a driver JSON.
 - **[`docs/deploy_on_device.md`](docs/deploy_on_device.md)** — getting the library onto a MicroPython board with `deploy_esp32.sh`, `secrets.py` setup, troubleshooting.
+- **[`docs/bundle.md`](docs/bundle.md)** — the single-file `mpmodbus_bundle.py` workflow: build, deploy with `deploy_bundle.sh`, the two filename modes, parity testing.
 - **[`docs/test_on_device.md`](docs/test_on_device.md)** — running the test suite on-device, expected timing, common MicroPython-specific failure modes.
 
 ## Install
@@ -81,6 +82,8 @@ python -c "import mpmodbus; print(mpmodbus.version_string())"
 ```
 
 Requires CPython 3.11+ or MicroPython 1.21+. Zero runtime dependencies.
+
+**Single-file deploy** (alternative for constrained MicroPython targets): `python build_bundle.py` produces `mpmodbus_bundle.py` — the entire library collapsed into one importable file. Push it with `./deploy_bundle.sh`. Same public API, same 298 tests, one `mpremote cp` instead of staging a tree. See [`docs/bundle.md`](docs/bundle.md).
 
 ## Tests
 

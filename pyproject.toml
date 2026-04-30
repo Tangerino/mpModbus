@@ -72,6 +72,7 @@ extend-exclude = [
     "dist",
     "config",          # driver JSON files
     "docs",
+    "mpmodbus_bundle.py",  # generated artifact; rebuilt by build_bundle.py
 ]
 
 [tool.ruff.lint]

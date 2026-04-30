@@ -20,8 +20,9 @@ __pycache__/
 .idea/
 *.swp
 
-# Deploy script staging (mpremote upload buffer)
+# Deploy script staging (mpremote upload buffers)
 .deploy_stage/
+.deploy_bundle_stage/
 
 # Local credentials -- never commit these.
 secrets.py
