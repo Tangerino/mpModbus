@@ -60,5 +60,11 @@ for sub in _SUBMODULES:
 
 import run_tests  # noqa: E402
 
+
+def main():
+    """Run the suite. Returns the exit code (0 == all passed)."""
+    return run_tests.main()
+
+
 if __name__ == "__main__":
-    sys.exit(run_tests.main())
+    sys.exit(main())

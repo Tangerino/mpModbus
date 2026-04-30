@@ -55,7 +55,7 @@ COPY_SECRETS="${COPY_SECRETS:-1}"
 # small. Opt in when you want the strongest signal that the bundle works on
 # the actual silicon (not just the unix-port MicroPython):
 #     COPY_TESTS=1 ./deploy_bundle.sh
-COPY_TESTS="${COPY_TESTS:-0}"
+COPY_TESTS="${COPY_TESTS:-1}"
 # ───────────────────────────────────────────────────────────────────────────
 
 
