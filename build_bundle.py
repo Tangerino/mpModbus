@@ -167,11 +167,7 @@ def build():
     text = "".join(parts)
     with open(OUT, "w") as f:
         f.write(text)
-    print(
-        "wrote {} ({} bytes, {} lines)".format(
-            OUT, len(text), len(text.splitlines())
-        )
-    )
+    print("wrote {} ({} bytes, {} lines)".format(OUT, len(text), len(text.splitlines())))
 
 
 if __name__ == "__main__":
