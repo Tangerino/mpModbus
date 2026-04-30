@@ -25,6 +25,23 @@ Or non-interactively:
 mpremote connect /dev/cu.usbserial-1340 run run_tests.py
 ```
 
+### Against the bundle
+
+The same suite can be run against the single-file `mpmodbus_bundle.py` instead of the layered package — see [`docs/bundle.md`](bundle.md). Deploy with the test files included:
+
+```sh
+COPY_TESTS=1 ./deploy_bundle.sh
+```
+
+Then at the REPL:
+
+```python
+>>> import run_tests_bundle
+>>> run_tests_bundle.main()
+```
+
+`run_tests_bundle` aliases every dotted submodule path (`mpmodbus.crc`, `mpmodbus.transport.base`, …) to the flat bundle module before invoking the same test runner, so existing tests resolve unchanged. All 298 tests passing here is the strongest signal the bundle has parity with the layered package on the actual silicon. Validated on ESP32.
+
 What you'll see:
 
 1. Each test module prints a `pass` / `FAIL` / `ERROR` line per test.

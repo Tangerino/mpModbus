@@ -34,12 +34,39 @@ No `exec`, no string-encoded source, no MicroPython-incompatible syntax. The out
 
 ## Verify the bundle has parity with the package
 
+Three escalating levels — pick the one that matches how confident you need to be.
+
+### Host run (fastest, every change)
+
 ```sh
 python run_tests_bundle.py          # CPython
-micropython run_tests_bundle.py     # MicroPython (cwd must be repo root)
+micropython run_tests_bundle.py     # MicroPython unix port (cwd must be repo root)
 ```
 
-This runs the existing 298-test suite against the bundle (instead of the layered package) by aliasing every dotted submodule path (`mpmodbus.crc`, `mpmodbus.transport.base`, …) to the flat bundle module in `sys.modules`. If any test fails, the bundle has drifted — rerun `python build_bundle.py` and re-test.
+Runs the existing 298-test suite against the bundle by aliasing every dotted submodule path (`mpmodbus.crc`, `mpmodbus.transport.base`, …) to the flat bundle module in `sys.modules`. CPython finishes in ~2 s. If any test fails, the bundle has drifted — rerun `python build_bundle.py` and re-test.
+
+### Smoke check (one-liner)
+
+```sh
+python -c "import mpmodbus_bundle as m; print(m.__version__, len(m.__all__), 'symbols')"
+```
+
+Confirms the bundle file imports cleanly on its own (no `mpmodbus/` package on the path).
+
+### On-device run (the real signal)
+
+```sh
+COPY_TESTS=1 ./deploy_bundle.sh
+```
+
+Then at the ESP32 REPL:
+
+```python
+>>> import run_tests_bundle
+>>> run_tests_bundle.main()
+```
+
+Streams all 298 tests against the on-board bundle. Takes ~20–40 s on an ESP32 (240 MHz, no SPIRAM) — most of that is the persist / topology tests doing real async sleeps. The strongest signal that the bundle works on actual silicon, since it catches anything the unix-port host run can't (float32 quantisation, `ticks_*` wraparound, IDF UART quirks). **Validated: 298/298 passing on ESP32.**
 
 ## Deploy
 

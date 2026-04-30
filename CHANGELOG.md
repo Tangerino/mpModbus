@@ -12,6 +12,16 @@ Breaking changes will be called out in this file.
 
 ### Added
 
+- **Single-file bundle workflow.** `python build_bundle.py` collapses the
+  layered `mpmodbus/` package into one `mpmodbus_bundle.py` for constrained
+  MicroPython targets — same public API, same 298 tests passing. Companion
+  pieces: `deploy_bundle.sh` (uploads the bundle as `:mpmodbus.py` so existing
+  `from mpmodbus import ...` works unchanged; mirrors `deploy_esp32.sh`'s
+  defaults), `main_bundle.py` (runs `main.py`'s Collector demo against either
+  deploy mode), `run_tests_bundle.py` (runs the full suite against the bundle
+  via `sys.modules` aliasing). `COPY_TESTS=1 ./deploy_bundle.sh` plus
+  `>>> import run_tests_bundle; run_tests_bundle.main()` runs the 298-test
+  suite on the device — validated on ESP32. See `docs/bundle.md`.
 - Collector now dispatches FC 1 (READ_COILS) and FC 2 (READ_DISCRETE_INPUTS) for
   frame reads. Bits are surfaced as `0` / `1` ints so existing `format: uint16`
   bit maps decode without a special path. Was the bug behind shipped Waveshare
