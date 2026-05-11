@@ -39,9 +39,14 @@ set -euo pipefail
 # ── Config ─────────────────────────────────────────────────────────────────
 # Serial port of the attached board. Common patterns:
 #   macOS:    /dev/cu.usbserial-0001   or   /dev/cu.wchusbserial-XXXX
+#             /dev/tty.usbserial-0001  (dial-in node — also accepted)
 #   Linux:    /dev/ttyUSB0             or   /dev/ttyACM0
 #   Windows:  COM3, COM4, ...
-SERIAL="${SERIAL:-//dev/cu.usbserial-1340}"
+#
+# Leave SERIAL empty to be prompted every run. With multiple USB-serial
+# adapters plugged in (a common bench setup), an implicit default risks
+# flashing the wrong device — the prompt forces a deliberate choice.
+SERIAL="${SERIAL:-}"
 
 # Whether to upload the ``config/`` folder (drivers + topologies) to the
 # board. The Collector needs it on-device; tests don't. Override per run:
@@ -61,9 +66,16 @@ COPY_SECRETS="${COPY_SECRETS:-1}"
 
 # Echo each plausible serial device that currently exists on this host.
 # Uses globbing + -e guard so unmatched patterns don't appear literally.
+# macOS exposes USB-serial adapters under both /dev/cu.* (callout, non-
+# blocking — preferred for flashing) AND /dev/tty.* (dial-in, blocks on
+# open until DCD asserts). Some users / udev rules surface only the tty.*
+# node, so we list both. tty patterns are narrowed to USB-ish prefixes to
+# avoid pulling in /dev/tty.Bluetooth-Incoming-Port and friends.
 list_ports() {
     local dev
-    for dev in /dev/cu.* /dev/ttyUSB* /dev/ttyACM*; do
+    for dev in /dev/cu.* \
+               /dev/tty.usb* /dev/tty.wchusbserial* /dev/tty.SLAB_USBtoUART* \
+               /dev/ttyUSB* /dev/ttyACM*; do
         [[ -e "$dev" ]] || continue
         echo "$dev"
     done
@@ -144,7 +156,9 @@ pick_port() {
 # Updates the global SERIAL variable with the user's choice.
 resolve_serial() {
     while true; do
-        if [[ ! -e "$SERIAL" && "$SERIAL" != COM* ]]; then
+        if [[ -z "$SERIAL" ]]; then
+            : # no preference set — fall through to picker without an error
+        elif [[ ! -e "$SERIAL" && "$SERIAL" != COM* ]]; then
             echo "Serial port '$SERIAL' does not exist." >&2
         elif is_port_busy "$SERIAL"; then
             echo "Serial port '$SERIAL' is BUSY (another process has it open)." >&2

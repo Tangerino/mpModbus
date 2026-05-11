@@ -3789,8 +3789,10 @@ def _make_rtu_micropython(body: str, query: dict):
     )
     uart = None
     for extra in layers:
+        attempt = dict(kwargs)
+        attempt.update(extra)
         try:
-            uart = UART(uart_id, **kwargs, **extra)
+            uart = UART(uart_id, **attempt)
             break
         except (TypeError, ValueError):
             continue

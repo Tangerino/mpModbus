@@ -67,6 +67,21 @@ from mpmodbus import (
 )
 ```
 
+### Single-file bundle (recommended for MicroPython)
+
+For deploying to a constrained MicroPython board, the easiest path is the **single-file bundle** — the entire `mpmodbus/` package collapsed into one importable `.py` file:
+
+```sh
+python build_bundle.py            # writes mpmodbus_bundle.py to the repo root
+./deploy_bundle.sh                # rebuilds + pushes to the board as :mpmodbus.py
+```
+
+After deploy, `import mpmodbus` on the board resolves to the bundle — your existing `from mpmodbus import ...` code works unchanged. No package tree to stage, no `__init__.py`, no submodule layout to keep in sync. The bundle is built from the layered package and verified against the same 298-test suite. It also makes OTA updates trivial (one file, atomic write, hash-checkable).
+
+The layered package (`mpmodbus/`) is still the canonical source on CPython, for library development, and when you want `import mpmodbus.crc`-style submodule paths.
+
+See [`docs/bundle.md`](bundle.md) for the full story — build internals, deploy environment variables, parity verification, and the two filename modes.
+
 ---
 
 ## Quick start with `mpModbus`
@@ -889,7 +904,8 @@ The dict is the live source of truth — copy it if you need a stable snapshot.
 
 For step-by-step operational guides see:
 
-- **[`deploy_on_device.md`](deploy_on_device.md)** — getting the library onto a board via `deploy_esp32.sh` or manual `mpremote`, `secrets.py` setup, troubleshooting.
+- **[`bundle.md`](bundle.md)** — the single-file `mpmodbus_bundle.py` artifact: one `mpremote cp` to deploy, OTA-friendly, parity-verified against the layered package. **The recommended starting point** for MicroPython deploys.
+- **[`deploy_on_device.md`](deploy_on_device.md)** — getting the layered package onto a board via `deploy_esp32.sh` or manual `mpremote`, `secrets.py` setup, troubleshooting.
 - **[`test_on_device.md`](test_on_device.md)** — running the 284-test suite on-device, expected timing, reading the output, common MicroPython-specific failure modes and their fixes.
 
 

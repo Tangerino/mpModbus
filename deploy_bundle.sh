@@ -31,7 +31,13 @@
 set -euo pipefail
 
 # ── Config ─────────────────────────────────────────────────────────────────
-SERIAL="${SERIAL:-/dev/cu.usbserial-1340}"
+# Serial port of the attached board. Leave empty to be prompted every run.
+# With multiple USB-serial adapters plugged in, an implicit default risks
+# flashing the wrong device — the prompt forces a deliberate choice.
+#   macOS:    /dev/cu.usbserial-0001   or   /dev/tty.usbserial-0001
+#   Linux:    /dev/ttyUSB0             or   /dev/ttyACM0
+#   Windows:  COM3, COM4, ...
+SERIAL="${SERIAL:-}"
 
 # Where the bundle lands on the board. Default is ``mpmodbus.py`` so the
 # import path stays ``import mpmodbus``. Set KEEP_NAME=1 to leave the
@@ -65,7 +71,9 @@ COPY_TESTS="${COPY_TESTS:-1}"
 
 list_ports() {
     local dev
-    for dev in /dev/cu.* /dev/ttyUSB* /dev/ttyACM*; do
+    for dev in /dev/cu.* \
+               /dev/tty.usb* /dev/tty.wchusbserial* /dev/tty.SLAB_USBtoUART* \
+               /dev/ttyUSB* /dev/ttyACM*; do
         [[ -e "$dev" ]] || continue
         echo "$dev"
     done
@@ -129,7 +137,9 @@ pick_port() {
 
 resolve_serial() {
     while true; do
-        if [[ ! -e "$SERIAL" && "$SERIAL" != COM* ]]; then
+        if [[ -z "$SERIAL" ]]; then
+            : # no preference set — fall through to picker without an error
+        elif [[ ! -e "$SERIAL" && "$SERIAL" != COM* ]]; then
             echo "Serial port '$SERIAL' does not exist." >&2
         elif is_port_busy "$SERIAL"; then
             echo "Serial port '$SERIAL' is BUSY (another process has it open)." >&2
@@ -337,18 +347,21 @@ if [[ "$COPY_SECRETS" == "1" ]]; then
     fi
 fi
 
-# Optional: push tests/ + run_tests_bundle.py so the full 298-test suite can
-# run against the bundle on the device.
+# Optional: push tests/ + run_tests.py + run_tests_bundle.py so the full
+# 298-test suite can run against the bundle on the device. run_tests_bundle.py
+# wires sys.modules to point at the bundle and then ``import run_tests`` to
+# reuse the existing runner -- so run_tests.py must be on the board too.
 if [[ "$COPY_TESTS" == "1" ]]; then
     missing=0
     [[ -d tests ]]                 || { echo "WARN: COPY_TESTS=1 but ./tests/ is missing; skipping." >&2; missing=1; }
+    [[ -f run_tests.py ]]          || { echo "WARN: COPY_TESTS=1 but ./run_tests.py is missing; skipping." >&2; missing=1; }
     [[ -f run_tests_bundle.py ]]   || { echo "WARN: COPY_TESTS=1 but ./run_tests_bundle.py is missing; skipping." >&2; missing=1; }
     if [[ "$missing" == "0" ]]; then
         # Strip CPython bytecode / OS junk so it doesn't land on the board.
         find tests -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
         find tests -type f -name ".DS_Store" -delete 2>/dev/null || true
-        mpremote_args+=(+ cp -r tests : + cp run_tests_bundle.py :)
-        summary+=", tests/, run_tests_bundle.py"
+        mpremote_args+=(+ cp -r tests : + cp run_tests.py : + cp run_tests_bundle.py :)
+        summary+=", tests/, run_tests.py, run_tests_bundle.py"
     fi
 fi
 
