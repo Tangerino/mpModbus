@@ -73,15 +73,18 @@ While the version is `0.x` the public API may still change between minor version
 
 ## Install
 
-Clone the repo and add it to your `PYTHONPATH`:
+Not on PyPI yet. Clone the repo and install in editable mode:
 
 ```sh
-git clone <repo-url>
+git clone https://github.com/Tangerino/mpModbus.git
 cd mpModbus
+pip install -e .                                    # add ``[dev]`` for ruff + tooling
 python -c "import mpmodbus; print(mpmodbus.version_string())"
 ```
 
 Requires CPython 3.11+ or MicroPython 1.21+. Zero runtime dependencies.
+
+Two example topologies ship in [`config/topologies/`](config/topologies/) (`topology_mac.json` for a CPython laptop bench, `topology_esp32.json` for an ESP32) — copy one as the starting point for the `mpModbus("config/topologies/<name>.json")` call in the [Hello, Modbus](#hello-modbus) snippet.
 
 **Single-file deploy** (alternative for constrained MicroPython targets): `python build_bundle.py` produces `mpmodbus_bundle.py` — the entire library collapsed into one importable file. Push it with `./deploy_bundle.sh`. Same public API, same 298 tests, one `mpremote cp` instead of staging a tree. See [`docs/bundle.md`](docs/bundle.md).
 
