@@ -73,6 +73,9 @@ extend-exclude = [
     "config",          # driver JSON files
     "docs",
     "mpmodbus_bundle.py",  # generated artifact; rebuilt by build_bundle.py
+    # ruff >= 0.17 also formats the Python blocks inside Markdown; the
+    # README snippets are hand-aligned, so keep ruff on the .py files only.
+    "*.md",
 ]
 
 [tool.ruff.lint]

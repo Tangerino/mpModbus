@@ -54,7 +54,12 @@ jobs:
     # hardware verification is documented in ``docs/test_on_device.md``
     # as a pre-tag release step, not CI.
     name: Tests on MicroPython
-    runs-on: ubuntu-latest
+    # Pinned image, not ``ubuntu-latest``: the MicroPython version pinned
+    # above needs a toolchain of its own era. On ubuntu-26.04 (GCC 15) the
+    # v1.22.0 build fails on -Werror=unterminated-string-initialization,
+    # and with that demoted to a warning the binary segfaults in the
+    # asyncio tests. Revisit when bumping MICROPYTHON_VERSION.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
 
@@ -70,7 +75,7 @@ jobs:
           # The whole micropython tree -- submodules + built binary. Keyed
           # on the version env var, so bumping it busts the cache.
           path: micropython
-          key: micropython-${{ env.MICROPYTHON_VERSION }}-${{ runner.os }}-v3
+          key: micropython-${{ env.MICROPYTHON_VERSION }}-ubuntu-24.04-v4
 
       - name: Build MicroPython unix port
         if: steps.cache-mp.outputs.cache-hit != 'true'
