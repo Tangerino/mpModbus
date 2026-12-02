@@ -82,6 +82,13 @@ pip install -e .                                    # add ``[dev]`` for ruff + t
 python -c "import mpmodbus; print(mpmodbus.version_string())"
 ```
 
+On a MicroPython board, install the `mpmodbus/` package with
+[`mip`](https://docs.micropython.org/en/latest/reference/packages.html):
+
+```sh
+mpremote mip install github:Tangerino/mpModbus
+```
+
 Requires CPython 3.11+ or MicroPython 1.21+. Zero runtime dependencies.
 
 Two example topologies ship in [`config/topologies/`](config/topologies/) (`topology_mac.json` for a CPython laptop bench, `topology_esp32.json` for an ESP32) — copy one as the starting point for the `mpModbus("config/topologies/<name>.json")` call in the [Hello, Modbus](#hello-modbus) snippet.

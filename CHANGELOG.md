@@ -12,6 +12,8 @@ Breaking changes will be called out in this file.
 
 ### Added
 
+- `package.json` at the repo root, so the `mpmodbus/` package installs on a
+  board with `mpremote mip install github:Tangerino/mpModbus`.
 - **Single-file bundle workflow.** `python build_bundle.py` collapses the
   layered `mpmodbus/` package into one `mpmodbus_bundle.py` for constrained
   MicroPython targets — same public API, same 298 tests passing. Companion
